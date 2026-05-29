@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique
+  password   String
+  name       String?
+  company    String?
+  phone      String?
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  deletedAt  DateTime?
+
+  clients    Client[]
+}
+
+model Client {
+  id         Int      @id @default(autoincrement())
+  name       String
+  phone      String?
+  email      String?
+  company    String?
+  gstin      String?
+  address    String?
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  deletedAt  DateTime?
+
+  createdById Int?
+  createdBy   User?    @relation(fields: [createdById], references: [id])
+
+  deals      Deal[]
+
+  @@index([createdById])
+}
+
+model Deal {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  value       Float
+  stage       Stage    @default(LEAD)
+
+  startDate   DateTime?
+  dueDate     DateTime?
+
+  clientId    Int
+  client      Client   @relation(fields: [clientId], references: [id])
+
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  invoices    Invoice[]
+  reminders   Reminder[]
+}
+
+model Invoice {
+  id             Int      @id @default(autoincrement())
+  invoiceNumber  String?
+  totalAmount    Float
+  taxAmount      Float?
+  status         InvoiceStatus @default(DRAFT)
+
+  issuedDate     DateTime?
+  dueDate        DateTime?
+
+  dealId         Int
+  deal           Deal     @relation(fields: [dealId], references: [id])
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+}
+
+model Reminder {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+
+  dueDate     DateTime
+  status      ReminderStatus @default(PENDING)
+
+  dealId      Int
+  deal        Deal     @relation(fields: [dealId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+}
+
+enum Stage {
+  LEAD
+  CONTACTED
+  PROPOSAL_SENT
+  WON
+  LOST
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+}
+
+enum ReminderStatus {
+  PENDING
+  DONE
+}
+
+model Activity {
+  id          String   @id @default(uuid())
+  entityType  String
+  entityId    String
+  message     String?
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  attachments ActivityAttachment[]
+}
+
+model ActivityAttachment {
+  id         String   @id @default(uuid())
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  type       String
+  value      String
+  meta       Json?
+  createdAt  DateTime @default(now())
+}
+

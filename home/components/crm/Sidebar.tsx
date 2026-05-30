@@ -55,20 +55,25 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "hidden shrink-0 border-r border-white/5 bg-background/60 p-5 backdrop-blur-xl lg:block",
-        "sticky top-0 h-screen",
-        collapsed ? "w-[88px]" : "w-[280px]",
+        // Hidden below lg — MobileNav handles navigation on mobile
+        // z-0 ensures this never competes with the mobile drawer overlay (z-[100])
+        "hidden shrink-0 border-r border-border/60 bg-background/60 p-5 backdrop-blur-xl lg:block",
+        "sticky top-0 z-0 h-screen",
+        collapsed ? "w-[80px]" : "w-[260px]",
+        "transition-[width] duration-200",
       )}
     >
       <div className="flex h-full flex-col">
+
+        {/* ── Brand / Collapse header ─────────────────────────────────────── */}
         {collapsed ? (
-          <div className="flex items-center justify-center rounded-2xl p-3">
+          <div className="flex items-center justify-center rounded-2xl p-2">
             <button
               type="button"
               onClick={toggleCollapsed}
               className={cn(
-                "inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-muted-foreground transition",
-                "hover:border-white/20 hover:bg-white/[0.06] hover:text-foreground",
+                "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted/30 text-muted-foreground transition",
+                "hover:border-border/80 hover:bg-muted/60 hover:text-foreground",
               )}
               aria-label="Expand sidebar"
               title="Expand sidebar"
@@ -77,14 +82,14 @@ export function Sidebar() {
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-3 rounded-2xl p-3">
-            <Link href="/app" className="flex items-center gap-3 transition">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/10">
-                <Handshake className="h-5 w-5 text-sky-200" />
+          <div className="flex items-center gap-3 rounded-2xl p-2">
+            <Link href="/app" className="flex min-w-0 flex-1 items-center gap-3 transition">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 ring-1 ring-sky-400/20">
+                <Handshake className="h-5 w-5 text-sky-400" />
               </div>
-              <div>
-                <p className="text-sm font-semibold">Opero CRM</p>
-                <p className="text-xs text-muted-foreground">Freelancer workspace</p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">Opero CRM</p>
+                <p className="truncate text-xs text-muted-foreground">Freelancer workspace</p>
               </div>
             </Link>
 
@@ -92,8 +97,8 @@ export function Sidebar() {
               type="button"
               onClick={toggleCollapsed}
               className={cn(
-                "ml-auto inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-muted-foreground transition",
-                "hover:border-white/20 hover:bg-white/[0.06] hover:text-foreground",
+                "ml-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/30 text-muted-foreground transition",
+                "hover:border-border/80 hover:bg-muted/60 hover:text-foreground",
               )}
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
@@ -103,7 +108,8 @@ export function Sidebar() {
           </div>
         )}
 
-        <nav className="mt-6 space-y-1">
+        {/* ── Navigation ─────────────────────────────────────────────────── */}
+        <nav className="mt-5 space-y-0.5" aria-label="Sidebar navigation">
           {nav.map((item) => {
             const Icon = item.icon;
             const isActive = item.href === activeHref;
@@ -112,25 +118,27 @@ export function Sidebar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm transition",
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                   collapsed ? "justify-center" : "",
                   isActive
-                    ? "border border-sky-400/20 bg-sky-400/10 text-foreground"
-                    : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground",
+                    ? "bg-sky-400/10 text-foreground ring-1 ring-sky-400/20"
+                    : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
                 )}
                 aria-current={isActive ? "page" : undefined}
                 title={collapsed ? item.label : undefined}
               >
-                <Icon className="h-4 w-4" />
-                {collapsed ? <span className="sr-only">{item.label}</span> : item.label}
+                <Icon
+                  className={cn(
+                    "h-4 w-4 shrink-0",
+                    isActive ? "text-sky-400" : "",
+                  )}
+                />
+                {!collapsed && <span>{item.label}</span>}
+                {collapsed && <span className="sr-only">{item.label}</span>}
               </Link>
             );
           })}
         </nav>
-
-        
-
-       
       </div>
     </aside>
   );

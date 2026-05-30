@@ -10,10 +10,7 @@ import {
 } from "recharts";
 import { StageDistributionItem } from "@/lib/types/dashboard";
 
-const STAGE_META: Record<
-  string,
-  { label: string; color: string }
-> = {
+const STAGE_META: Record<string, { label: string; color: string }> = {
   LEAD: { label: "Lead", color: "#38bdf8" },
   CONTACTED: { label: "Contacted", color: "#818cf8" },
   PROPOSAL_SENT: { label: "Proposal Sent", color: "#f59e0b" },
@@ -26,7 +23,6 @@ interface StageDistributionChartProps {
   loading: boolean;
 }
 
-// Custom label on slices showing percentage
 function renderCustomLabel({
   cx,
   cy,
@@ -35,7 +31,7 @@ function renderCustomLabel({
   outerRadius,
   percent,
 }: any) {
-  if (percent < 0.05) return null;
+  if (percent < 0.08) return null;
   const RADIAN = Math.PI / 180;
   const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
   const x = cx + radius * Math.cos(-midAngle * RADIAN);
@@ -47,7 +43,7 @@ function renderCustomLabel({
       fill="white"
       textAnchor="middle"
       dominantBaseline="central"
-      fontSize={11}
+      fontSize={10}
       fontWeight={600}
     >
       {`${(percent * 100).toFixed(0)}%`}
@@ -65,34 +61,34 @@ export function StageDistributionChart({ data, loading }: StageDistributionChart
     }));
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-card/80 p-6 shadow-glow backdrop-blur">
-      <div className="mb-6">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+    <div className="h-full rounded-2xl border border-border bg-card/80 p-4 shadow-glow backdrop-blur sm:p-6">
+      <div className="mb-4 sm:mb-6">
+        <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
           Pipeline
         </p>
-        <h3 className="mt-1 text-base font-semibold">Deal Stage Distribution</h3>
+        <h3 className="mt-1 text-sm font-semibold sm:text-base">Deal Stage Distribution</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Breakdown of deals by current stage
         </p>
       </div>
 
       {loading ? (
-        <div className="flex h-[220px] animate-pulse items-center justify-center">
-          <div className="h-36 w-36 rounded-full bg-white/10" />
+        <div className="flex h-[180px] animate-pulse items-center justify-center sm:h-[220px]">
+          <div className="h-32 w-32 rounded-full bg-muted" />
         </div>
       ) : chartData.length === 0 ? (
-        <div className="flex h-[220px] items-center justify-center text-sm text-muted-foreground">
+        <div className="flex h-[180px] items-center justify-center text-sm text-muted-foreground sm:h-[220px]">
           No deals in this period
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={220}>
+        <ResponsiveContainer width="100%" height={200}>
           <PieChart>
             <Pie
               data={chartData}
               cx="50%"
-              cy="45%"
-              outerRadius={80}
-              innerRadius={40}
+              cy="42%"
+              outerRadius={70}
+              innerRadius={34}
               dataKey="value"
               labelLine={false}
               label={renderCustomLabel}
@@ -104,19 +100,19 @@ export function StageDistributionChart({ data, loading }: StageDistributionChart
             </Pie>
             <Tooltip
               contentStyle={{
-                background: "hsl(224 39% 8%)",
-                border: "1px solid rgba(255,255,255,0.1)",
+                background: "hsl(var(--card))",
+                border: "1px solid hsl(var(--border))",
                 borderRadius: "12px",
                 fontSize: "12px",
-                color: "hsl(210 40% 98%)",
+                color: "hsl(var(--foreground))",
               }}
               formatter={(value, name) => [value ?? 0, name]}
             />
             <Legend
               iconType="circle"
-              iconSize={8}
+              iconSize={7}
               formatter={(value: string) => (
-                <span style={{ fontSize: 11, color: "hsl(215 20% 65%)" }}>
+                <span style={{ fontSize: 10, color: "hsl(215 15% 55%)" }}>
                   {value}
                 </span>
               )}

@@ -94,7 +94,7 @@ export function ClientForm({
       ) : null}
 
       <Card className="bg-white/[0.03]">
-        <CardContent className="grid gap-5 p-6 sm:p-8">
+        <CardContent className="grid gap-5 p-4 sm:p-8">
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="client-name">Name</Label>

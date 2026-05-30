@@ -7,6 +7,9 @@ import {
   authCookieOptions,
   login,
   register,
+  forgotPassword,
+  verifyResetToken,
+  resetPassword,
 } from "@/lib/api/auth";
 
 type AuthResult = {
@@ -95,5 +98,37 @@ export async function registerAction(payload: {
 export async function logoutAction() {
   const cookieStore = await cookies();
   cookieStore.delete(ACCESS_TOKEN_COOKIE);
+}
+
+export async function forgotPasswordAction(email: string): Promise<{ success?: boolean; message?: string; error?: string }> {
+  try {
+    const res = await forgotPassword(email);
+    return { success: true, message: res.message };
+  } catch (error: any) {
+    return { error: getFriendlyErrorMessage(error, "Unable to request password reset. Please try again.") };
+  }
+}
+
+export async function verifyResetTokenAction(token: string): Promise<{ valid?: boolean; error?: string }> {
+  try {
+    const res = await verifyResetToken(token);
+    return { valid: res.valid };
+  } catch (error: any) {
+    return { error: getFriendlyErrorMessage(error, "Unable to verify link status.") };
+  }
+}
+
+export async function resetPasswordAction(payload: { token: string; password: string }): Promise<{ success?: boolean; error?: string }> {
+  try {
+    const validation = validatePassword(payload.password);
+    if (!validation.isValid) {
+      return { error: validation.error };
+    }
+
+    await resetPassword(payload);
+    return { success: true };
+  } catch (error: any) {
+    return { error: getFriendlyErrorMessage(error, "Unable to reset password. Please try again.") };
+  }
 }
 

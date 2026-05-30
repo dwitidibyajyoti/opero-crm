@@ -45,13 +45,13 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 // ─────────────────────────────────────────────────────────────────────────────
 function ErrorBanner({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-rose-400/20 bg-rose-400/5 px-4 py-3 text-sm text-rose-300">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-rose-400/20 bg-rose-400/5 px-4 py-3 text-sm text-rose-400">
       <AlertCircle className="h-4 w-4 shrink-0" />
-      <span className="flex-1">{message}</span>
+      <span className="flex-1 min-w-0">{message}</span>
       <button
         type="button"
         onClick={onRetry}
-        className="flex items-center gap-1.5 text-xs font-medium text-rose-300 underline-offset-2 hover:underline"
+        className="flex items-center gap-1.5 text-xs font-medium text-rose-400 underline-offset-2 hover:underline"
       >
         <RefreshCw className="h-3 w-3" /> Retry
       </button>
@@ -73,7 +73,6 @@ export default function DashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      // getDashboardAction is a Server Action — runs on server, reads httpOnly cookie
       const result = await getDashboardAction(f.from, f.to);
       if (!isMounted.current) return;
       if (result.error) {
@@ -101,33 +100,35 @@ export default function DashboardPage() {
 
   return (
     <>
+      {/* Topbar — hidden on mobile (layout has its own mobile header) */}
       <Topbar
         title="Dashboard"
         subtitle="Your CRM at a glance — metrics, trends, and recent activity."
       />
 
-      <main className="mx-auto w-full max-w-7xl space-y-8 px-6 py-8 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
 
-        {/* ── Filters ────────────────────────────────────────────────────── */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        {/* ── Filters ──────────────────────────────────────────────────────── */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SectionHeading>Date Range</SectionHeading>
           <DashboardFilters filter={filter} onChange={setFilter} />
         </div>
 
-        {/* ── Error ──────────────────────────────────────────────────────── */}
+        {/* ── Error ────────────────────────────────────────────────────────── */}
         {error && (
           <ErrorBanner message={error} onRetry={() => load(filter)} />
         )}
 
-        {/* ── Summary Cards ──────────────────────────────────────────────── */}
+        {/* ── Summary Cards ────────────────────────────────────────────────── */}
         <section aria-label="Summary metrics">
           <SummaryCards summary={data?.summary ?? null} loading={loading} />
         </section>
 
-        {/* ── Charts ─────────────────────────────────────────────────────── */}
+        {/* ── Charts ───────────────────────────────────────────────────────── */}
         <section aria-label="Charts">
           <SectionHeading>Trends</SectionHeading>
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          {/* Mobile: stacked; md: 2-col with stage below; lg: 3-col */}
+          <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <DealGrowthChart
               data={data?.monthlyDealGrowth ?? []}
               loading={loading}
@@ -136,14 +137,17 @@ export default function DashboardPage() {
               data={data?.revenueGrowth ?? []}
               loading={loading}
             />
-            <StageDistributionChart
-              data={data?.stageDistribution ?? []}
-              loading={loading}
-            />
+            {/* Stage chart full-width on md, back to 1/3 on lg */}
+            <div className="md:col-span-2 lg:col-span-1">
+              <StageDistributionChart
+                data={data?.stageDistribution ?? []}
+                loading={loading}
+              />
+            </div>
           </div>
         </section>
 
-        {/* ── Recent Activities + Recent Clients ─────────────────────────── */}
+        {/* ── Recent Activities + Recent Clients ───────────────────────────── */}
         <section aria-label="Recent data">
           <SectionHeading>Recent</SectionHeading>
           <div className="mt-4 grid gap-4 lg:grid-cols-5">
@@ -162,10 +166,10 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* ── Recent Deals + Top Deals ────────────────────────────────────── */}
+        {/* ── Recent Deals + Top Deals ─────────────────────────────────────── */}
         <section aria-label="Deal tables">
           <SectionHeading>Deals</SectionHeading>
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="mt-4 grid gap-4 xl:grid-cols-2">
             <RecentDealsTable
               deals={data?.recentDeals ?? []}
               loading={loading}

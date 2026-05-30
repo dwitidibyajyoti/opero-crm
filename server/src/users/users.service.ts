@@ -31,6 +31,12 @@ export class UsersService {
     });
   }
 
+  async findByResetToken(token: string): Promise<User | null> {
+    return this.prisma.user.findFirst({
+      where: { resetToken: token },
+    });
+  }
+
   async update(id: number, data: Partial<User>): Promise<User> {
     return this.prisma.user.update({
       where: { id },

@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class AuthService {
@@ -28,5 +29,112 @@ export class AuthService {
   
   async register(data: any) {
     return this.usersService.create(data);
+  }
+
+  async forgotPassword(email: string): Promise<{ success: boolean; message: string }> {
+    const user = await this.usersService.findOne(email);
+    if (!user) {
+      // Return standard response for security, avoiding account enumeration
+      return {
+        success: true,
+        message: 'If that email address is registered, a password reset link has been sent.',
+      };
+    }
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const expires = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes from now
+
+    await this.usersService.update(user.id, {
+      resetToken: token,
+      resetTokenExpires: expires,
+    });
+
+    const resetLink = `http://localhost:3000/reset-password?token=${token}`;
+    const resendApiKey = process.env.RESEND_API_KEY;
+
+    if (!resendApiKey) {
+      console.error('RESEND_API_KEY environment variable is not defined.');
+      throw new BadRequestException('Email service is not configured');
+    }
+
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: 'Opero <onboarding@resend.dev>',
+          to: [email],
+          subject: 'Reset your Opero password',
+          html: `
+            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 24px; background-color: #f8fafc; color: #1e293b;">
+              <div style="max-width: 560px; margin: 0 auto; background-color: #ffffff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+                <h2 style="margin-top: 0; font-size: 24px; font-weight: 700; color: #0f172a;">Password Reset Request</h2>
+                <p style="font-size: 16px; line-height: 24px; color: #475569; margin: 16px 0;">You requested a password reset for your Opero CRM account. Click the button below to reset your password within the next 30 minutes:</p>
+                <div style="margin: 24px 0; text-align: center;">
+                  <a href="${resetLink}" style="display: inline-block; background-color: #0ea5e9; color: #ffffff; padding: 12px 24px; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 12px;">Reset Password</a>
+                </div>
+                <p style="font-size: 14px; line-height: 20px; color: #64748b; margin: 16px 0;">If the button above does not work, copy and paste this link into your browser:</p>
+                <p style="font-size: 12px; color: #0ea5e9; word-break: break-all; margin: 8px 0;">${resetLink}</p>
+                <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+                <p style="font-size: 12px; line-height: 18px; color: #94a3b8; margin: 0;">If you did not request this, you can safely ignore this email. Your password will remain unchanged.</p>
+              </div>
+            </div>
+          `,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Failed to send email via Resend:', errorText);
+        throw new Error('Resend service returned an error status');
+      }
+    } catch (err: any) {
+      console.error('Failed to dispatch reset email:', err);
+      throw new BadRequestException('Failed to send password reset email');
+    }
+
+    return {
+      success: true,
+      message: 'If that email address is registered, a password reset link has been sent.',
+    };
+  }
+
+  async verifyResetToken(token: string): Promise<{ valid: boolean }> {
+    const user = await this.usersService.findByResetToken(token);
+    if (!user) {
+      return { valid: false };
+    }
+
+    const isExpired = user.resetTokenExpires ? new Date() > user.resetTokenExpires : true;
+    return { valid: !isExpired };
+  }
+
+  async resetPassword(token: string, pass: string): Promise<{ success: boolean; message: string }> {
+    const user = await this.usersService.findByResetToken(token);
+    if (!user) {
+      throw new BadRequestException('Reset token is invalid');
+    }
+
+    const isExpired = user.resetTokenExpires ? new Date() > user.resetTokenExpires : true;
+    if (isExpired) {
+      throw new BadRequestException('Reset token has expired');
+    }
+
+    const saltOrRounds = 10;
+    const hashedPassword = await bcrypt.hash(pass, saltOrRounds);
+
+    await this.usersService.update(user.id, {
+      password: hashedPassword,
+      resetToken: null,
+      resetTokenExpires: null,
+    });
+
+    return {
+      success: true,
+      message: 'Password reset successfully.',
+    };
   }
 }

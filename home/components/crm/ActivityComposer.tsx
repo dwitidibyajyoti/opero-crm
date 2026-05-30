@@ -276,7 +276,7 @@ export function ActivityComposer({ onSubmit, placeholder = "Write a message...",
         onChange={(e) => setMessage(e.target.value)}
         placeholder={placeholder}
         rows={3}
-        className="w-full resize-none border-none bg-transparent p-2 pb-0 text-sm text-white placeholder-white/30 focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="w-full resize-none border-none bg-transparent p-2 pb-0 text-sm text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-0 focus-visible:ring-offset-0"
       />
 
       <div className="flex items-center justify-between border-t border-white/5 pt-3">

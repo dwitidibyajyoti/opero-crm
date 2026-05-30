@@ -626,24 +626,24 @@ export function DealBoard({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Unified Search Bar */}
-      <div className="relative max-w-md w-full animate-in fade-in duration-200">
-        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+    <div className="space-y-4 sm:space-y-6">
+      {/* Search Bar — full width on mobile, max-md on larger */}
+      <div className="relative w-full max-w-md animate-in fade-in duration-200">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
         <Input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search by Deal name, Client, Phone, Email or DL-id..."
-          className="pl-11 pr-10"
+          placeholder="Search deals, clients, DL-id…"
+          className="pl-9 pr-8 text-sm"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
@@ -657,15 +657,16 @@ export function DealBoard({
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >
-          <div className="grid gap-5 lg:grid-cols-5">
+          <div className="flex gap-5 overflow-x-auto pb-6 custom-scrollbar select-none">
             {stages.map((stage) => (
-              <StageColumn
-                key={stage.id}
-                id={stage.id}
-                label={stage.label}
-                deals={board[stage.id]}
-                onDealClick={handleOpenModal}
-              />
+              <div key={stage.id} className="w-[280px] sm:w-[300px] shrink-0">
+                <StageColumn
+                  id={stage.id}
+                  label={stage.label}
+                  deals={board[stage.id]}
+                  onDealClick={handleOpenModal}
+                />
+              </div>
             ))}
           </div>
 
@@ -679,158 +680,148 @@ export function DealBoard({
         </DndContext>
       </div>
 
-      {/* Mobile View */}
+      {/* Mobile View — collapsible stage accordion */}
       <div className="lg:hidden">
-        <div className="space-y-4">
+        <div className="space-y-3">
           {stages.map((stage) => {
             const deals = board[stage.id];
             const totalValue = deals.reduce((sum, d) => sum + d.value, 0);
             const isOpen = mobileOpenStages[stage.id];
 
             return (
-              <Card key={stage.id} className="bg-white/[0.03] border-white/5">
-                <CardContent className="p-4">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setMobileOpenStages((current) => ({ ...current, [stage.id]: !current[stage.id] }))
-                    }
-                    className="flex w-full items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-left transition hover:border-white/20"
-                  >
-                    <div>
-                      <p className="text-sm font-semibold">{stage.label}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{deals.length} {deals.length === 1 ? "deal" : "deals"}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="accent" className="font-semibold">{currency(totalValue)}</Badge>
-                      <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition", isOpen ? "rotate-180" : "")} />
-                    </div>
-                  </button>
+              <div key={stage.id} className="rounded-2xl border border-border bg-card/60 overflow-hidden">
+                {/* Stage header accordion toggle */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMobileOpenStages((current) => ({ ...current, [stage.id]: !current[stage.id] }))
+                  }
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-muted/30"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <p className="text-sm font-semibold">{stage.label}</p>
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                      {deals.length}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="accent" className="font-semibold text-[10px]">{currency(totalValue)}</Badge>
+                    <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200", isOpen ? "rotate-180" : "")} />
+                  </div>
+                </button>
 
-                  {isOpen ? (
-                    <div className="mt-4 space-y-3">
-                      {deals.map((deal) => (
-                        <div
-                          key={deal.id}
-                          className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
-                        >
-                          <div className="flex items-start justify-between gap-3">
+                {isOpen && (
+                  <div className="border-t border-border/50 divide-y divide-border/40">
+                    {deals.length === 0 ? (
+                      <div className="px-4 py-6 text-center text-sm text-muted-foreground/50">
+                        No deals in this stage
+                      </div>
+                    ) : (
+                      deals.map((deal) => (
+                        <div key={deal.id} className="px-4 py-3">
+                          {/* Deal title + stage selector row */}
+                          <div className="flex items-start gap-2">
                             <button
                               type="button"
                               onClick={() => handleOpenModal(deal)}
-                              className="min-w-0 text-left hover:text-sky-400 transition-colors flex-1"
+                              className="min-w-0 flex-1 text-left"
                             >
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[10px] font-bold text-sky-400 bg-sky-500/10 border border-sky-500/25 px-1.5 py-0.5 rounded font-mono tracking-wider shrink-0">
+                                <span className="shrink-0 text-[10px] font-bold font-mono tracking-wider text-sky-400 bg-sky-500/10 border border-sky-500/20 px-1.5 py-0.5 rounded">
                                   DL-{deal.dbId}
                                 </span>
-                                <p className="truncate font-medium">{deal.title}</p>
+                                <span className="truncate text-sm font-medium hover:text-sky-400 transition-colors">
+                                  {deal.title}
+                                </span>
                               </div>
-                              <p className="mt-1 truncate text-sm text-muted-foreground">{deal.client}</p>
+                              <p className="mt-0.5 truncate text-xs text-muted-foreground">{deal.client}</p>
                             </button>
 
+                            {/* Stage dropdown — compact on mobile */}
                             <select
                               value={stage.id}
                               onChange={(e) => moveDealToStage(deal.id, e.target.value as DealStage)}
-                              className="h-10 rounded-xl border border-white/10 bg-black/25 px-3 text-xs text-foreground outline-none transition focus-visible:border-sky-400/40 focus-visible:ring-2 focus-visible:ring-sky-400/20"
+                              className="h-8 shrink-0 rounded-lg border border-border bg-muted/30 px-2 text-[11px] text-foreground outline-none transition focus:border-sky-400/40 focus:ring-1 focus:ring-sky-400/20"
                               aria-label="Change stage"
                             >
                               {stages.map((s) => (
-                                <option key={s.id} value={s.id}>
-                                  {s.label}
-                                </option>
+                                <option key={s.id} value={s.id}>{s.label}</option>
                               ))}
                             </select>
                           </div>
 
-                          <div className="mt-4 flex flex-wrap items-center gap-2">
-                            <Badge className="inline-flex items-center gap-2">
-                              <CircleDollarSign className="h-3.5 w-3.5" />
+                          {/* Value + close date badges */}
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            <Badge className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5">
+                              <CircleDollarSign className="h-3 w-3" />
                               {currency(deal.value)}
                             </Badge>
-                            <Badge className="inline-flex items-center gap-2">
-                              <Calendar className="h-3.5 w-3.5" />
+                            <Badge className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5">
+                              <Calendar className="h-3 w-3" />
                               {deal.expectedClose}
                             </Badge>
                           </div>
                         </div>
-                      ))}
-
-                      {deals.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-white/10 p-4 text-sm text-muted-foreground/45 text-center">
-                          No deals in this stage
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </CardContent>
-              </Card>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
       </div>
 
-      {/* Premium Responsive Modal */}
+      {/* Deal Modal — full-screen on mobile, centered card on md+ */}
       {selectedDeal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200">
-          {/* Backdrop Click to Close */}
-          <div className="fixed inset-0" onClick={() => setSelectedDeal(null)} />
+        <div className="fixed inset-0 z-[200] flex md:items-center md:justify-center md:p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+          {/* Backdrop — click to close (desktop only) */}
+          <div className="hidden md:block fixed inset-0" onClick={() => setSelectedDeal(null)} />
 
           {/* Modal Container */}
-          <div className="relative w-full max-w-4xl rounded-3xl border border-white/10 bg-[#0c0c0e]/95 text-foreground shadow-2xl backdrop-blur-xl transition-all duration-300 flex flex-col max-h-[90vh] z-10 animate-in zoom-in-95 duration-200 overflow-hidden">
+          <div className="relative flex h-full w-full flex-col bg-background text-foreground shadow-2xl md:h-auto md:max-h-[90vh] md:max-w-3xl md:rounded-3xl md:border md:border-border overflow-hidden animate-in slide-in-from-bottom-4 md:zoom-in-95 duration-200">
             
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-white/10 px-6 py-5 md:px-8 gap-4 bg-black/10">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="text-xs font-bold text-sky-400 bg-sky-500/10 border border-sky-500/25 px-2 py-0.5 rounded font-mono tracking-wider shrink-0">
+            {/* ── Header ─────────────────────────────────────────────── */}
+            <div className="flex items-start justify-between gap-3 border-b border-border bg-muted/10 px-4 py-4 sm:px-6">
+              <div className="min-w-0 flex-1">
+                {/* Deal ID + Title */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="shrink-0 text-[10px] font-bold font-mono tracking-wider text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded">
                     DL-{selectedDeal.dbId}
                   </span>
-                  <h3 className="text-xl font-bold tracking-tight">{selectedDeal.title}</h3>
+                  <h3 className="truncate text-base font-bold tracking-tight sm:text-lg">{selectedDeal.title}</h3>
                 </div>
-                <p className="mt-1 text-sm text-muted-foreground">{selectedDeal.client}</p>
+                <p className="mt-0.5 truncate text-sm text-muted-foreground">{selectedDeal.client}</p>
+
+                {/* Stat chips — scrollable row on mobile */}
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+                  {[
+                    { label: "Value", value: currency(selectedDeal.value), color: "text-sky-400" },
+                    { label: "Stage", value: stages.find(s => s.id === (isEditing ? editValues.stage : findStage(selectedDeal.id)))?.label ?? "Lead", color: "text-foreground" },
+                    { label: "Start", value: selectedDeal.startDate ? new Date(selectedDeal.startDate).toLocaleDateString("en-IN", { month: "short", day: "numeric" }) : "—", color: "text-foreground" },
+                    { label: "Close", value: selectedDeal.dueDate ? new Date(selectedDeal.dueDate).toLocaleDateString("en-IN", { month: "short", day: "numeric" }) : "TBD", color: "text-foreground" },
+                  ].map((chip) => (
+                    <div key={chip.label} className="shrink-0 rounded-xl border border-border bg-muted/30 px-3 py-1.5 text-center">
+                      <span className="block text-[9px] uppercase tracking-wider text-muted-foreground font-medium">{chip.label}</span>
+                      <span className={cn("block text-xs font-bold", chip.color)}>{chip.value}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              {/* Key Details in Header Top-Right */}
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                  <div className="rounded-xl border border-white/5 bg-white/[0.03] px-3 py-1.5 text-center">
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium block">Value</span>
-                    <span className="font-bold text-sky-400">{currency(selectedDeal.value)}</span>
-                  </div>
-                  <div className="rounded-xl border border-white/5 bg-white/[0.03] px-3 py-1.5 text-center">
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium block">Stage</span>
-                    <span className="font-semibold text-foreground/90">
-                      {stages.find(s => s.id === (isEditing ? editValues.stage : findStage(selectedDeal.id)))?.label || "Lead"}
-                    </span>
-                  </div>
-                  <div className="rounded-xl border border-white/5 bg-white/[0.03] px-3 py-1.5 text-center">
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium block">Start Date</span>
-                    <span className="font-semibold text-foreground/80">
-                      {selectedDeal.startDate ? new Date(selectedDeal.startDate).toLocaleDateString("en-IN", { month: "short", day: "numeric" }) : "—"}
-                    </span>
-                  </div>
-                  <div className="rounded-xl border border-white/5 bg-white/[0.03] px-3 py-1.5 text-center">
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium block">Expected Close</span>
-                    <span className="font-semibold text-foreground/80">
-                      {selectedDeal.dueDate ? new Date(selectedDeal.dueDate).toLocaleDateString("en-IN", { month: "short", day: "numeric" }) : "TBD"}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedDeal(null)}
-                  className="rounded-full p-2 text-muted-foreground transition hover:bg-white/5 hover:text-foreground border border-white/5 bg-white/[0.02]"
-                >
-                  <X className="h-5 w-5" />
-                  <span className="sr-only">Close</span>
-                </button>
-              </div>
+              {/* Close button */}
+              <button
+                type="button"
+                onClick={() => setSelectedDeal(null)}
+                className="mt-0.5 shrink-0 rounded-full border border-border bg-muted/30 p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+                <span className="sr-only">Close</span>
+              </button>
             </div>
 
-            {/* Sub-Header Tabs */}
-            <div className="flex border-b border-white/10 px-6 md:px-8 bg-black/15">
+            {/* ── Tab Bar ────────────────────────────────────────────── */}
+            <div className="flex border-b border-border bg-muted/5 px-4 sm:px-6">
               <button
                 type="button"
                 onClick={() => setActiveTab("details")}
@@ -847,7 +838,7 @@ export function DealBoard({
                 type="button"
                 onClick={() => setActiveTab("comments")}
                 className={cn(
-                  "border-b-2 px-4 py-3 text-sm font-semibold transition-colors focus:outline-none flex items-center gap-2",
+                  "flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors focus:outline-none",
                   activeTab === "comments"
                     ? "border-sky-500 text-sky-400"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -858,10 +849,10 @@ export function DealBoard({
               </button>
             </div>
 
-            {/* Body */}
-            <div className="flex-1 overflow-y-auto p-6 md:p-8">
+            {/* ── Body ───────────────────────────────────────────────── */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6">
               {modalError && (
-                <div className="mb-6 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 text-sm text-rose-300 font-medium animate-in slide-in-from-top-2 duration-200">
+                <div className="mb-4 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-sm text-rose-400 font-medium">
                   {modalError}
                 </div>
               )}
@@ -871,115 +862,117 @@ export function DealBoard({
                 {activeTab === "details" ? (
                   isEditing ? (
                     /* EDIT MODE FORM */
-                    <div className="space-y-5">
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                          <label className="text-sm font-semibold text-muted-foreground" htmlFor="modal-title">Deal Title</label>
+                    <div className="space-y-4">
+                      {/* Title + Value — stack on mobile, 2-col on sm+ */}
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground" htmlFor="modal-title">Deal Title</label>
                           <input
                             id="modal-title"
                             type="text"
                             value={editValues.title}
                             onChange={(e) => setEditValues(v => ({ ...v, title: e.target.value }))}
-                            className="flex h-11 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20"
+                            className="flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20"
                           />
                         </div>
-                        <div className="space-y-2">
-                          <label className="text-sm font-semibold text-muted-foreground" htmlFor="modal-value">Value (INR)</label>
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground" htmlFor="modal-value">Value (INR)</label>
                           <input
                             id="modal-value"
                             type="number"
                             value={editValues.value}
                             onChange={(e) => setEditValues(v => ({ ...v, value: e.target.value }))}
-                            className="flex h-11 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20"
+                            className="flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20"
                           />
                         </div>
                       </div>
 
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                          <label className="text-sm font-semibold text-muted-foreground" htmlFor="modal-client">Client</label>
+                      {/* Client + Stage */}
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground" htmlFor="modal-client">Client</label>
                           <select
                             id="modal-client"
                             value={editValues.clientId}
                             onChange={(e) => setEditValues(v => ({ ...v, clientId: e.target.value }))}
-                            className="flex h-11 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20"
+                            className="flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20"
                           >
                             <option value="" disabled>Select client</option>
                             {clientsList.map((client) => (
-                              <option key={client.id} value={client.id} className="bg-neutral-900 text-foreground">
+                              <option key={client.id} value={client.id}>
                                 {client.name} {client.company ? `(${client.company})` : ""}
                               </option>
                             ))}
                           </select>
                         </div>
-                        <div className="space-y-2">
-                          <label className="text-sm font-semibold text-muted-foreground" htmlFor="modal-stage">Pipeline Stage</label>
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground" htmlFor="modal-stage">Pipeline Stage</label>
                           <select
                             id="modal-stage"
                             value={editValues.stage}
                             onChange={(e) => setEditValues(v => ({ ...v, stage: e.target.value as DealStage }))}
-                            className="flex h-11 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20"
+                            className="flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20"
                           >
                             {stages.map((stage) => (
-                              <option key={stage.id} value={stage.id} className="bg-neutral-900 text-foreground">
-                                {stage.label}
-                              </option>
+                              <option key={stage.id} value={stage.id}>{stage.label}</option>
                             ))}
                           </select>
-
                         </div>
                       </div>
 
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                          <label className="text-sm font-semibold text-muted-foreground" htmlFor="modal-start-date">Start Date</label>
+                      {/* Start + Due Date */}
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground" htmlFor="modal-start-date">Start Date</label>
                           <input
                             id="modal-start-date"
                             type="date"
                             value={editValues.startDate}
                             onChange={(e) => setEditValues(v => ({ ...v, startDate: e.target.value }))}
-                            className="flex h-11 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20"
+                            className="flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20 [color-scheme:light] dark:[color-scheme:dark]"
                           />
                         </div>
-                        <div className="space-y-2">
-                          <label className="text-sm font-semibold text-muted-foreground" htmlFor="modal-due-date">Expected Close / Due Date</label>
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground" htmlFor="modal-due-date">Expected Close</label>
                           <input
                             id="modal-due-date"
                             type="date"
                             value={editValues.dueDate}
                             onChange={(e) => setEditValues(v => ({ ...v, dueDate: e.target.value }))}
-                            className="flex h-11 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20"
+                            className="flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20 [color-scheme:light] dark:[color-scheme:dark]"
                           />
                         </div>
                       </div>
 
-                      <div className="space-y-2">
-                        <label className="text-sm font-semibold text-muted-foreground" htmlFor="modal-description">Description</label>
+                      {/* Description */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground" htmlFor="modal-description">Description</label>
                         <textarea
                           id="modal-description"
                           value={editValues.description}
                           onChange={(e) => setEditValues(v => ({ ...v, description: e.target.value }))}
                           placeholder="Add scope details or deliverables..."
-                          className="flex min-h-[80px] w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20 animate-none shrink-0"
+                          rows={3}
+                          className="w-full resize-none rounded-xl border border-border bg-muted/20 px-3 py-2 text-sm text-foreground outline-none transition focus:border-sky-400/40 focus:ring-2 focus:ring-sky-400/20"
                         />
                       </div>
 
-                      {/* Form Actions (Save, Cancel, Delete) inside Details tab */}
-                      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end border-t border-white/10 pt-6 mt-6">
+                      {/* Form Actions */}
+                      <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 mt-4 sm:flex-row sm:items-center sm:justify-end">
                         <button
                           type="button"
                           onClick={handleDeleteModalDeal}
                           disabled={isDeleting || isSaving}
-                          className="flex h-11 px-6 items-center justify-center rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-300 text-sm font-semibold hover:-translate-y-0.5 hover:bg-rose-500/20 transition duration-200 gap-2 w-full sm:w-auto"
+                          className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 text-sm font-semibold text-rose-400 transition hover:bg-rose-500/20 disabled:opacity-50 sm:w-auto"
                         >
-                          {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                          Delete Deal
+                          {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                          Delete
                         </button>
                         <button
                           type="button"
-                          onClick={() => setSelectedDeal(null)} // Cancel closes the modal
+                          onClick={() => setSelectedDeal(null)}
                           disabled={isSaving}
-                          className="flex h-11 px-6 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-foreground text-sm font-semibold hover:-translate-y-0.5 hover:bg-white/10 transition duration-200 w-full sm:w-auto"
+                          className="flex h-10 w-full items-center justify-center rounded-xl border border-border bg-muted/30 px-4 text-sm font-semibold text-foreground transition hover:bg-muted disabled:opacity-50 sm:w-auto"
                         >
                           Cancel
                         </button>
@@ -987,9 +980,9 @@ export function DealBoard({
                           type="button"
                           onClick={handleSaveModalDeal}
                           disabled={isSaving || isDeleting || !editValues.title || !editValues.value}
-                          className="flex h-11 px-8 items-center justify-center rounded-xl bg-sky-500 font-semibold text-sky-950 text-sm hover:-translate-y-0.5 transition duration-200 disabled:opacity-50 disabled:pointer-events-none w-full sm:w-auto"
+                          className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 text-sm font-semibold text-sky-950 transition hover:bg-sky-400 disabled:opacity-50 disabled:pointer-events-none sm:w-auto"
                         >
-                          {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                          {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
                           Save Changes
                         </button>
                       </div>
@@ -1060,12 +1053,12 @@ export function DealBoard({
                         )}
                       </div>
 
-                      {/* Toggle back to Edit since it's view mode */}
-                      <div className="flex border-t border-white/10 pt-6 mt-6 justify-end">
+                      {/* Toggle back to Edit */}
+                      <div className="flex border-t border-border pt-4 mt-4 justify-end">
                         <button
                           type="button"
                           onClick={() => setIsEditing(true)}
-                          className="flex h-11 px-6 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-foreground text-sm font-semibold hover:-translate-y-0.5 hover:bg-white/10 transition duration-200 gap-2"
+                          className="flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-muted/30 px-5 text-sm font-semibold text-foreground transition hover:bg-muted"
                         >
                           <Edit3 className="h-4 w-4" />
                           Edit Details
@@ -1074,20 +1067,22 @@ export function DealBoard({
                     </div>
                   )
                 ) : (
-                  /* COMMENTS TAB (ACTIVE SYSTEM) */
-                  <div className="space-y-6 animate-in fade-in duration-200">
+                  /* COMMENTS TAB */
+                  <div className="flex flex-col gap-4 animate-in fade-in duration-200">
+                    {/* Activity list — fixed height with scroll on desktop, natural height on mobile */}
                     <ActivityList
                       ref={commentsActivityListRef}
                       entityType="deal"
                       entityId={String(selectedDeal.dbId)}
                       emptyMessage="No comments posted on this deal yet."
-                      className="max-h-[300px] overflow-y-auto pr-2"
+                      className="max-h-[240px] overflow-y-auto pr-1 sm:max-h-[280px]"
                     />
 
+                    {/* Composer — always visible at bottom */}
                     <ActivityComposer
                       onSubmit={handleCommentSubmit}
-                      placeholder="Write a comment or attach documents..."
-                      submitLabel="Comment"
+                      placeholder="Add a comment…"
+                      submitLabel="Post"
                     />
                   </div>
                 )}

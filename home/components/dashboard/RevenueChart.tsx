@@ -34,33 +34,33 @@ export function RevenueChart({ data, loading }: RevenueChartProps) {
   const chartData = data.map((d) => ({ ...d, month: formatMonth(d.month) }));
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-card/80 p-6 shadow-glow backdrop-blur">
-      <div className="mb-6">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+    <div className="rounded-2xl border border-border bg-card/80 p-4 shadow-glow backdrop-blur sm:p-6">
+      <div className="mb-4 sm:mb-6">
+        <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
           Revenue
         </p>
-        <h3 className="mt-1 text-base font-semibold">Revenue Growth</h3>
+        <h3 className="mt-1 text-sm font-semibold sm:text-base">Revenue Growth</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Won deal revenue per month
         </p>
       </div>
 
       {loading ? (
-        <div className="flex h-[220px] animate-pulse items-end gap-2">
+        <div className="flex h-[180px] animate-pulse items-end gap-2 sm:h-[220px]">
           {[60, 45, 80, 55, 90, 70, 40].map((h, i) => (
             <div
               key={i}
-              className="flex-1 rounded-t bg-white/10"
+              className="flex-1 rounded-t bg-muted"
               style={{ height: `${h}%` }}
             />
           ))}
         </div>
       ) : chartData.length === 0 ? (
-        <div className="flex h-[220px] items-center justify-center text-sm text-muted-foreground">
+        <div className="flex h-[180px] items-center justify-center text-sm text-muted-foreground sm:h-[220px]">
           No won deals in this period
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={220}>
+        <ResponsiveContainer width="100%" height={200}>
           <BarChart data={chartData} margin={{ top: 5, right: 5, left: -10, bottom: 0 }}>
             <defs>
               <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
@@ -68,27 +68,27 @@ export function RevenueChart({ data, loading }: RevenueChartProps) {
                 <stop offset="100%" stopColor="#7c3aed" stopOpacity={0.6} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(127,127,127,0.12)" />
             <XAxis
               dataKey="month"
-              tick={{ fontSize: 11, fill: "hsl(215 20% 65%)" }}
+              tick={{ fontSize: 10, fill: "hsl(215 20% 55%)" }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: "hsl(215 20% 65%)" }}
+              tick={{ fontSize: 10, fill: "hsl(215 20% 55%)" }}
               axisLine={false}
               tickLine={false}
               tickFormatter={formatCurrency}
-              width={60}
+              width={52}
             />
             <Tooltip
               contentStyle={{
-                background: "hsl(224 39% 8%)",
-                border: "1px solid rgba(255,255,255,0.1)",
+                background: "hsl(var(--card))",
+                border: "1px solid hsl(var(--border))",
                 borderRadius: "12px",
                 fontSize: "12px",
-                color: "hsl(210 40% 98%)",
+                color: "hsl(var(--foreground))",
               }}
               cursor={{ fill: "rgba(167,139,250,0.08)" }}
               formatter={(value) => [formatCurrency(Number(value ?? 0)), "Revenue"]}
@@ -97,7 +97,7 @@ export function RevenueChart({ data, loading }: RevenueChartProps) {
               dataKey="revenue"
               fill="url(#revenueGradient)"
               radius={[6, 6, 0, 0]}
-              maxBarSize={48}
+              maxBarSize={40}
             />
           </BarChart>
         </ResponsiveContainer>

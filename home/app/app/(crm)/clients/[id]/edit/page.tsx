@@ -25,7 +25,7 @@ export default async function EditClientPage({
   return (
     <>
       <Topbar title="Edit client" subtitle="Update contact details and notes." />
-      <main className="mx-auto w-full max-w-3xl px-6 py-10 lg:px-8">
+      <main className="mx-auto w-full max-w-3xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
         <ClientForm
           mode="edit"
           clientId={client.id}

@@ -41,7 +41,7 @@ export function ClientSearch({ initialQuery = "" }: { initialQuery?: string }) {
       <Input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Searches across company, email, phone, and GSTIN."
+        placeholder="Search clients..."
         className="pl-11 pr-10"
       />
       {query && (

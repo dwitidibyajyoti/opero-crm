@@ -142,7 +142,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             <Label htmlFor="password">Password</Label>
             {!isSignup ? (
               <Link
-                href="#"
+                href="/forgot-password"
                 className="text-xs text-muted-foreground transition hover:text-foreground"
               >
                 Forgot password?

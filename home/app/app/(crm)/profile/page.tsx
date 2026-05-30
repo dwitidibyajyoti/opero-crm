@@ -112,11 +112,11 @@ export default function ProfilePage() {
   return (
     <>
       <Topbar title="Profile" subtitle="Update your details, preferences, and theme." />
-      <main className="mx-auto w-full max-w-3xl px-6 py-10 lg:px-8">
+      <main className="mx-auto w-full max-w-3xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
         <div className="space-y-6">
           <form onSubmit={handleSubmit}>
             <Card className="bg-white/[0.03]">
-              <CardContent className="p-6 sm:p-8">
+              <CardContent className="p-4 sm:p-8">
                 <p className="text-lg font-semibold">Your details</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Update your contact details and professional settings below.
@@ -219,7 +219,7 @@ export default function ProfilePage() {
           </form>
 
           <Card className="bg-white/[0.03]">
-            <CardContent className="p-6 sm:p-8">
+            <CardContent className="p-4 sm:p-8">
               <p className="text-lg font-semibold">Appearance</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Defaults to your device theme. You can override it here.

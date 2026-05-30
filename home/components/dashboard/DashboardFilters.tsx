@@ -53,12 +53,12 @@ interface DashboardFiltersProps {
   onChange: (filter: DateFilter) => void;
 }
 
-const PRESETS: { key: FilterPreset; label: string }[] = [
-  { key: "today", label: "Today" },
-  { key: "month", label: "This Month" },
-  { key: "year", label: "This Year" },
-  { key: "all", label: "All Time" },
-  { key: "custom", label: "Custom" },
+const PRESETS: { key: FilterPreset; label: string; shortLabel: string }[] = [
+  { key: "today", label: "Today", shortLabel: "Today" },
+  { key: "month", label: "This Month", shortLabel: "Month" },
+  { key: "year", label: "This Year", shortLabel: "Year" },
+  { key: "all", label: "All Time", shortLabel: "All" },
+  { key: "custom", label: "Custom", shortLabel: "Custom" },
 ];
 
 export function DashboardFilters({ filter, onChange }: DashboardFiltersProps) {
@@ -80,12 +80,10 @@ export function DashboardFilters({ filter, onChange }: DashboardFiltersProps) {
     } else if (preset === "all") {
       onChange({ preset, from: null, to: null });
     } else {
-      // custom — keep existing or clear
       setShowCustom(true);
     }
   }
 
-  // When custom date inputs change, emit after both are filled
   useEffect(() => {
     if (!didMount.current) {
       didMount.current = true;
@@ -95,13 +93,13 @@ export function DashboardFilters({ filter, onChange }: DashboardFiltersProps) {
     const from = localFrom ? toIso(startOfDay(new Date(localFrom))) : null;
     const to = localTo ? toIso(endOfDay(new Date(localTo))) : null;
     onChange({ preset: "custom", from, to });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localFrom, localTo]);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {/* Preset buttons */}
-      <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-card/60 p-1 backdrop-blur">
+      {/* Preset pills — show short labels on xs, full on sm+ */}
+      <div className="flex items-center gap-0.5 rounded-xl border border-border bg-card/60 p-1 backdrop-blur">
         {PRESETS.map((p) => (
           <button
             key={p.key}
@@ -109,28 +107,30 @@ export function DashboardFilters({ filter, onChange }: DashboardFiltersProps) {
             type="button"
             onClick={() => selectPreset(p.key)}
             className={cn(
-              "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150",
+              "flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-all duration-150 sm:px-3 sm:text-xs",
               filter.preset === p.key
-                ? "bg-sky-500/20 text-sky-200 shadow-sm ring-1 ring-sky-400/30"
-                : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground",
+                ? "bg-sky-500/20 text-sky-400 shadow-sm ring-1 ring-sky-400/30"
+                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
             )}
           >
             {p.key === "custom" && <ChevronDown className="h-3 w-3" />}
-            {p.label}
+            {/* Short label on tiny screens, full label on sm+ */}
+            <span className="sm:hidden">{p.shortLabel}</span>
+            <span className="hidden sm:inline">{p.label}</span>
           </button>
         ))}
       </div>
 
-      {/* Custom date pickers */}
+      {/* Custom date pickers — stack on mobile, row on sm+ */}
       {showCustom && (
-        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-card/60 px-3 py-1.5 backdrop-blur">
-          <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card/60 px-3 py-2 backdrop-blur">
+          <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <input
             id="filter-from-date"
             type="date"
             value={localFrom}
             onChange={(e) => setLocalFrom(e.target.value)}
-            className="bg-transparent text-xs text-foreground outline-none [color-scheme:dark]"
+            className="bg-transparent text-xs text-foreground outline-none [color-scheme:light] dark:[color-scheme:dark]"
           />
           <span className="text-xs text-muted-foreground">→</span>
           <input
@@ -138,7 +138,7 @@ export function DashboardFilters({ filter, onChange }: DashboardFiltersProps) {
             type="date"
             value={localTo}
             onChange={(e) => setLocalTo(e.target.value)}
-            className="bg-transparent text-xs text-foreground outline-none [color-scheme:dark]"
+            className="bg-transparent text-xs text-foreground outline-none [color-scheme:light] dark:[color-scheme:dark]"
           />
         </div>
       )}

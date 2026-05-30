@@ -24,7 +24,7 @@ export function ClientsList({
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="max-w-md w-[28rem]">
+        <div className="w-full max-w-md">
           <ClientSearch initialQuery={query} />
         </div>
 

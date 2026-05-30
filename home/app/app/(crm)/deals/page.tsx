@@ -15,11 +15,10 @@ export default async function DealsPage({
     <>
       <Topbar
         title="Deals"
-        subtitle="Lead → Contacted → Proposal Sent → Won → Lost. Drag to update stage."
         primaryHref="/app/deals/new"
         primaryLabel="Create deal"
       />
-      <main className="mx-auto w-full max-w-7xl px-6 py-10 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
         <DealBoard initialDeals={deals} initialQuery={query} />
       </main>
     </>

@@ -38,4 +38,24 @@ export async function register(payload: RegisterPayload) {
   });
 }
 
+export async function forgotPassword(email: string) {
+  return serverApiFetchWithToken<{ success: boolean; message: string }>("/auth/forgot-password", null, {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function verifyResetToken(token: string) {
+  return serverApiFetchWithToken<{ valid: boolean }>(`/auth/verify-token?token=${encodeURIComponent(token)}`, null, {
+    method: "GET",
+  });
+}
+
+export async function resetPassword(payload: { token: string; password: string }) {
+  return serverApiFetchWithToken<{ success: boolean; message: string }>("/auth/reset-password", null, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export { ACCESS_TOKEN_COOKIE };

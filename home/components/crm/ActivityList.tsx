@@ -258,8 +258,8 @@ export const ActivityList = forwardRef<ActivityListRef, ActivityListProps>(
                     <div className="h-1 w-1 rounded-full bg-sky-400 animate-pulse" />
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground bg-white/[0.01] border border-white/5 rounded-xl px-3.5 py-2 hover:bg-white/[0.02] hover:border-white/10 transition duration-200">
-                    <span className="font-semibold text-white/70">{author}</span>
-                    <span className="text-white/60">{activity.message}</span>
+                    <span className="font-semibold text-foreground/80">{author}</span>
+                    <span className="text-foreground/65">{activity.message}</span>
                     <span className="text-[10px] text-muted-foreground/50 ml-auto font-sans">
                       {formatDate(activity.createdAt)}
                     </span>
@@ -279,7 +279,7 @@ export const ActivityList = forwardRef<ActivityListRef, ActivityListProps>(
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-white/95 tracking-wide">
+                        <span className="text-sm font-semibold text-foreground/90 tracking-wide">
                           {author}
                         </span>
                         
@@ -304,7 +304,7 @@ export const ActivityList = forwardRef<ActivityListRef, ActivityListProps>(
                   </div>
 
                   {activity.message && (
-                    <p className="mt-2.5 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap tracking-wide font-sans">
+                    <p className="mt-2.5 text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap tracking-wide font-sans">
                       {renderMessageWithLinks(activity.message)}
                     </p>
                   )}
@@ -414,7 +414,7 @@ export const ActivityList = forwardRef<ActivityListRef, ActivityListProps>(
                                   <Icon className="h-4 w-4 text-emerald-400" />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <span className="block text-xs font-semibold text-white/90 truncate group-hover/file:text-sky-400 transition-colors">
+                                  <span className="block text-xs font-semibold text-foreground/80 truncate group-hover/file:text-sky-400 transition-colors">
                                     {att.meta?.fileName || "Attachment"}
                                   </span>
                                   <span className="block text-[9px] text-muted-foreground mt-0.5 font-sans">
@@ -424,7 +424,7 @@ export const ActivityList = forwardRef<ActivityListRef, ActivityListProps>(
                                 <div className="flex items-center gap-1 shrink-0">
                                   <button
                                     onClick={(e) => handleDownload(e, att.value, att.meta?.fileName || "attachment")}
-                                    className="p-1.5 rounded-lg bg-white/5 hover:bg-emerald-500/10 hover:text-emerald-400 text-white/70 transition"
+                                    className="p-1.5 rounded-lg bg-white/5 hover:bg-emerald-500/10 hover:text-emerald-400 text-muted-foreground transition"
                                     title="Download File"
                                   >
                                     <Download className="h-3.5 w-3.5" />
@@ -432,7 +432,7 @@ export const ActivityList = forwardRef<ActivityListRef, ActivityListProps>(
                                   {att.id && (
                                     <button
                                       onClick={() => handleDeleteAttachment(att.id!)}
-                                      className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/10 hover:text-rose-400 text-white/70 transition"
+                                      className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/10 hover:text-rose-400 text-muted-foreground transition"
                                       title="Delete Attachment"
                                     >
                                       <X className="h-3.5 w-3.5" />

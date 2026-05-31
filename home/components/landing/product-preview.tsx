@@ -26,7 +26,7 @@ export function ProductPreview() {
             A workspace that keeps your entire business moving
           </h2>
           <p className="mt-4 text-lg leading-8 text-muted-foreground">
-            Opero brings together your pipeline, execution, payments, and visibility in a layout that feels calm under pressure.
+            ClientLane brings together your pipeline, execution, payments, and visibility in a layout that feels calm under pressure.
           </p>
         </div>
 

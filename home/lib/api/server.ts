@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-export const ACCESS_TOKEN_COOKIE = "opero_access_token";
+export const ACCESS_TOKEN_COOKIE = "clientlane_access_token";
 
 export type ApiError = {
   message: string;

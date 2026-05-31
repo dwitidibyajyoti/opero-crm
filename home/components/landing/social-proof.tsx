@@ -18,7 +18,7 @@ export function SocialProof() {
           ))}
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          “Opero helped me replace four disconnected tools and finally run my freelance business with clarity.”
+          “ClientLane helped me replace four disconnected tools and finally run my freelance business with clarity.”
         </p>
       </div>
     </section>

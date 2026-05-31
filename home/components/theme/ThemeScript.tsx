@@ -3,7 +3,7 @@ export function ThemeScript() {
   const code = `
 (function () {
   try {
-    var key = "opero_theme";
+    var key = "clientlane_theme";
     var stored = localStorage.getItem(key);
     var theme = stored || "system";
     var root = document.documentElement;

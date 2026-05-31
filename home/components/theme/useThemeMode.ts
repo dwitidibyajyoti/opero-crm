@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 export type ThemeMode = "light" | "dark" | "system";
 
-const STORAGE_KEY = "opero_theme";
+const STORAGE_KEY = "clientlane_theme";
 
 function getSystemMode(): "light" | "dark" {
   if (typeof window === "undefined") return "dark";

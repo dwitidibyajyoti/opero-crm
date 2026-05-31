@@ -16,7 +16,7 @@ export function CTASection() {
                 Run your freelance business with less friction and more focus
               </h2>
               <p className="mt-4 text-lg text-muted-foreground">
-                Join freelancers using Opero to centralize clients, work, and payments in one premium workflow.
+                Join freelancers using ClientLane to centralize clients, work, and payments in one premium workflow.
               </p>
             </div>
 

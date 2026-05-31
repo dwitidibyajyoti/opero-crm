@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Image from "next/image";
 
 type AuthCardProps = {
   title: string;
@@ -12,12 +13,17 @@ export function AuthCard({ title, description, children }: AuthCardProps) {
   return (
     <Card className="w-full max-w-md border-white/10 bg-card/85 shadow-glow">
       <CardHeader className="space-y-5 px-6 pb-2 pt-6 sm:px-8 sm:pt-8">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/10">
-            <span className="text-sm font-semibold">O</span>
+        <Link href="/" className="flex items-center gap-2">
+          <div className="flex h-11 w-11 items-center justify-center">
+           <Image
+                               src="/logov1.svg"
+                               alt="ClientLane logo"
+                               width={42}
+                               height={42}
+                             />
           </div>
           <div>
-            <p className="text-sm font-semibold">Opero</p>
+            <p className="text-sm font-semibold">ClientLane</p>
             <p className="text-xs text-muted-foreground">CRM for freelancers</p>
           </div>
         </Link>

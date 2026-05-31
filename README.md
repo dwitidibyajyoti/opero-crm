@@ -1,6 +1,6 @@
-# Opero CRM — Project Hub
+# ClientLane — Project Hub
 
-Opero CRM is a modern, premium customer relationship management application featuring an interactive analytics dashboard, client directories, drag-and-drop deals pipelines, dynamic note-taking feeds, and comprehensive file upload managers. 
+ClientLane is a modern, premium customer relationship management application featuring an interactive analytics dashboard, client directories, drag-and-drop deals pipelines, dynamic note-taking feeds, and comprehensive file upload managers. 
 
 The project is structured as a decoupled monorepo:
 * **`/home`**: Next.js 15 frontend application.
@@ -33,7 +33,7 @@ The project is structured as a decoupled monorepo:
 ### 1. Secure Authentication Flow
 The application uses HTTP-Only JWT tokens for security.
 * The backend issues an access token upon successful authentication.
-* The frontend Next.js server stores this token in a secure, `httpOnly: true` cookie named `opero_access_token`.
+* The frontend Next.js server stores this token in a secure, `httpOnly: true` cookie named `clientlane_access_token`.
 * **Server Action Bridge**: Because the browser's client-side JavaScript cannot read HTTP-Only cookies, all requests to protected NestJS endpoints flow through Next.js **Server Actions** or the server API helper (`serverApiFetch`).
 * `serverApiFetch` reads the cookie server-side via `next/headers` and proxies the request to the NestJS API with the `Authorization: Bearer <token>` header attached.
 

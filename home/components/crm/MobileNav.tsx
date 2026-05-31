@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getProfileAction } from "@/lib/actions/profile";
 import { logoutAction } from "@/lib/actions/auth";
+import Image from "next/image";
 
 const nav = [
   { href: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -30,7 +31,10 @@ export function MobileNav() {
   // `mounted` = DOM is rendered, `visible` = CSS transition target (slide-in)
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [profile, setProfile] = useState<{ name?: string | null; email?: string } | null>(null);
+  const [profile, setProfile] = useState<{
+    name?: string | null;
+    email?: string;
+  } | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -93,7 +97,7 @@ export function MobileNav() {
         .join("")
         .toUpperCase()
         .slice(0, 2)
-    : profile?.email?.charAt(0).toUpperCase() ?? "?";
+    : (profile?.email?.charAt(0).toUpperCase() ?? "?");
 
   return (
     <>
@@ -153,14 +157,21 @@ export function MobileNav() {
               <Link
                 href="/app"
                 onClick={closeDrawer}
-                className="relative flex items-center gap-3 rounded-2xl border border-border bg-muted/30 p-4 transition hover:bg-muted/60 mt-8"
+                className="relative flex items-center gap-2 rounded-2xl border border-border bg-muted/30 p-4 transition hover:bg-muted/60 mt-8"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 ring-1 ring-sky-400/20">
-                  <Handshake className="h-5 w-5 text-sky-400" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ">
+                  <Image
+                    src="/logov1.svg"
+                    alt="ClientLane logo"
+                    width={40}
+                    height={35}
+                  />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">Opero CRM</p>
-                  <p className="truncate text-xs text-muted-foreground">Freelancer workspace</p>
+                  <p className="truncate text-base font-semibold">ClientLane</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    Freelancer workspace
+                  </p>
                 </div>
               </Link>
 
@@ -211,14 +222,19 @@ export function MobileNav() {
                 </p>
                 <div className="mt-3 flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 ring-1 ring-sky-400/20">
-                    <span className="text-xs font-bold text-sky-400">{avatarText}</span>
+                    <span className="text-xs font-bold text-sky-400">
+                      {avatarText}
+                    </span>
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">
-                      {profile?.name ?? (profile ? profile.email : "Loading...")}
+                      {profile?.name ??
+                        (profile ? profile.email : "Loading...")}
                     </p>
                     {profile?.name && (
-                      <p className="truncate text-xs text-muted-foreground">{profile.email}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {profile.email}
+                      </p>
                     )}
                   </div>
                 </div>

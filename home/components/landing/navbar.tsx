@@ -1,17 +1,23 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/5 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
         <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/10">
-            <span className="text-sm font-semibold">O</span>
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl ">
+            <Image
+              src="/logov1.svg"
+              alt="ClientLane logo"
+              width={40}
+              height={35}
+            />
           </div>
           <div>
-            <p className="text-sm font-semibold">Opero</p>
+            <p className="text-sm font-semibold">ClientLane</p>
             <p className="text-xs text-muted-foreground">CRM for freelancers</p>
           </div>
         </Link>

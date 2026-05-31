@@ -28,7 +28,13 @@ export class AuthService {
   }
   
   async register(data: any) {
-    return this.usersService.create(data);
+    const user = await this.usersService.create(data);
+    if (user && user.email) {
+      this.sendWelcomeEmail(user.email, user.name || undefined).catch(err => {
+        console.error('Failed to send welcome email in register async workflow:', err);
+      });
+    }
+    return user;
   }
 
   async forgotPassword(email: string): Promise<{ success: boolean; message: string }> {
@@ -49,7 +55,8 @@ export class AuthService {
       resetTokenExpires: expires,
     });
 
-    const resetLink = `http://localhost:3000/reset-password?token=${token}`;
+    const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
+    const resetLink = `${frontendUrl}/reset-password?token=${token}`;
     const resendApiKey = process.env.RESEND_API_KEY;
 
     if (!resendApiKey) {
@@ -65,14 +72,17 @@ export class AuthService {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'Opero <onboarding@resend.dev>',
+          from: 'ClientLane <onboarding@resend.dev>',
           to: [email],
-          subject: 'Reset your Opero password',
+          subject: 'Reset your ClientLane password',
           html: `
             <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 24px; background-color: #f8fafc; color: #1e293b;">
               <div style="max-width: 560px; margin: 0 auto; background-color: #ffffff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+                <div style="margin-bottom: 24px; text-align: center;">
+                  <img src="${frontendUrl}/fullLogo.svg" alt="ClientLane Logo" style="height: 40px; display: inline-block;" />
+                </div>
                 <h2 style="margin-top: 0; font-size: 24px; font-weight: 700; color: #0f172a;">Password Reset Request</h2>
-                <p style="font-size: 16px; line-height: 24px; color: #475569; margin: 16px 0;">You requested a password reset for your Opero CRM account. Click the button below to reset your password within the next 30 minutes:</p>
+                <p style="font-size: 16px; line-height: 24px; color: #475569; margin: 16px 0;">You requested a password reset for your ClientLane account. Click the button below to reset your password within the next 30 minutes:</p>
                 <div style="margin: 24px 0; text-align: center;">
                   <a href="${resetLink}" style="display: inline-block; background-color: #0ea5e9; color: #ffffff; padding: 12px 24px; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 12px;">Reset Password</a>
                 </div>
@@ -136,5 +146,61 @@ export class AuthService {
       success: true,
       message: 'Password reset successfully.',
     };
+  }
+
+  async sendWelcomeEmail(email: string, name?: string) {
+    const resendApiKey = process.env.RESEND_API_KEY;
+    if (!resendApiKey) {
+      console.warn('RESEND_API_KEY environment variable is not defined. Welcome email not sent.');
+      return;
+    }
+
+    const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
+
+    try {
+      const displayName = name || 'there';
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: 'ClientLane <onboarding@resend.dev>',
+          to: [email],
+          subject: 'Welcome to ClientLane!',
+          html: `
+            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 24px; background-color: #f8fafc; color: #1e293b;">
+              <div style="max-width: 560px; margin: 0 auto; background-color: #ffffff; padding: 32px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+                <div style="margin-bottom: 24px; text-align: center;">
+                  <img src="${frontendUrl}/fullLogo.svg" alt="ClientLane Logo" style="height: 40px; display: inline-block;" />
+                </div>
+                <h2 style="margin-top: 0; font-size: 24px; font-weight: 700; color: #0f172a;">Welcome to ClientLane, ${displayName}!</h2>
+                <p style="font-size: 16px; line-height: 24px; color: #475569; margin: 16px 0;">We are thrilled to have you join ClientLane. Our premium CRM workspace is designed to help you manage your clients, track deals, and streamline your entire workflow with absolute clarity.</p>
+                <p style="font-size: 16px; line-height: 24px; color: #475569; margin: 16px 0;">Here are a few things you can do to get started:</p>
+                <ul style="font-size: 15px; line-height: 22px; color: #475569; padding-left: 20px; margin: 16px 0;">
+                  <li style="margin-bottom: 8px;"><strong>Add your clients</strong>: Centralize all your client information in one organized directory.</li>
+                  <li style="margin-bottom: 8px;"><strong>Create deals</strong>: Build your sales pipeline and track opportunities through different stages.</li>
+                  <li style="margin-bottom: 8px;"><strong>Track activities</strong>: Log comments and upload files to keep standard records of all client interactions.</li>
+                </ul>
+                <div style="margin: 28px 0; text-align: center;">
+                  <a href="${frontendUrl}/login" style="display: inline-block; background-color: #0ea5e9; color: #ffffff; padding: 12px 28px; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 12px;">Go to Dashboard</a>
+                </div>
+                <p style="font-size: 14px; line-height: 20px; color: #64748b; margin: 16px 0;">If you have any questions or feedback, feel free to reply to this email.</p>
+                <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+                <p style="font-size: 12px; line-height: 18px; color: #94a3b8; margin: 0;">You are receiving this email because you recently signed up for a ClientLane account.</p>
+              </div>
+            </div>
+          `,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Failed to send welcome email via Resend:', errorText);
+      }
+    } catch (err) {
+      console.error('Failed to dispatch welcome email:', err);
+    }
   }
 }

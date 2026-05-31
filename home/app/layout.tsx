@@ -11,7 +11,7 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Opero CRM",
+  title: "ClientLane",
   description: "A premium CRM for freelancers to manage clients, invoices, tasks, and communication.",
 };
 

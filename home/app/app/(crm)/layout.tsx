@@ -32,7 +32,7 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
 
               {/* Brand name — truncates if needed, takes remaining space */}
               <span className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight">
-                Opero CRM
+                ClientLane
               </span>
 
               {/* Compact theme icon — fixed 32px, never overflows */}

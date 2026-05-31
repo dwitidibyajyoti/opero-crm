@@ -14,6 +14,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 const nav = [
   { href: "/app", label: "Dashboard", icon: LayoutDashboard },
@@ -28,7 +29,7 @@ export function Sidebar() {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem("opero_sidebar_collapsed");
+      const stored = localStorage.getItem("clientlane_sidebar_collapsed");
       if (stored === "1") setCollapsed(true);
     } catch {}
   }, []);
@@ -37,7 +38,7 @@ export function Sidebar() {
     setCollapsed((current) => {
       const next = !current;
       try {
-        localStorage.setItem("opero_sidebar_collapsed", next ? "1" : "0");
+        localStorage.setItem("clientlane_sidebar_collapsed", next ? "1" : "0");
       } catch {}
       return next;
     });
@@ -64,7 +65,6 @@ export function Sidebar() {
       )}
     >
       <div className="flex h-full flex-col">
-
         {/* ── Brand / Collapse header ─────────────────────────────────────── */}
         {collapsed ? (
           <div className="flex items-center justify-center rounded-2xl p-2">
@@ -83,13 +83,23 @@ export function Sidebar() {
           </div>
         ) : (
           <div className="flex items-center gap-3 rounded-2xl p-2">
-            <Link href="/app" className="flex min-w-0 flex-1 items-center gap-3 transition">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 ring-1 ring-sky-400/20">
-                <Handshake className="h-5 w-5 text-sky-400" />
+            <Link
+              href="/app"
+              className="flex min-w-0 flex-1 items-center gap-2 transition"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ">
+                <Image
+                  src="/logov1.svg"
+                  alt="ClientLane logo"
+                  width={40}
+                  height={35}
+                />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">Opero CRM</p>
-                <p className="truncate text-xs text-muted-foreground">Freelancer workspace</p>
+                <p className="truncate text-sm font-semibold">ClientLane</p>
+                <p className="truncate text-xs text-muted-foreground">
+                    Freelancer workspace
+                  </p>
               </div>
             </Link>
 

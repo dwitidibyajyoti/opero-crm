@@ -1,119 +1,132 @@
 import Link from "next/link";
-import { ArrowRight, Play, TrendingUp } from "lucide-react";
-
+import { ArrowRight, Users, TrendingUp, MessageSquare, Paperclip, BarChart2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 const pipeline = [
-  { label: "New Leads", value: "24" },
-  { label: "Invoices Paid", value: "$18.4k" },
-  { label: "Tasks Due", value: "7" },
+  { label: "Active Clients", value: "12", color: "text-sky-400" },
+  { label: "Open Deals", value: "₹4.2L", color: "text-emerald-400" },
+  { label: "Won This Month", value: "5", color: "text-violet-400" },
 ];
 
-const activities = [
-  { name: "Acme Studio", status: "Invoice sent", amount: "$1,200" },
-  { name: "Northstar Labs", status: "Kickoff scheduled", amount: "$3,600" },
-  { name: "Morrow & Co.", status: "Feedback received", amount: "$860" },
+const deals = [
+  { client: "Arjun Mehta", deal: "Brand Identity Project", stage: "Proposal Sent", value: "₹85,000", dot: "bg-amber-400" },
+  { client: "Priya Sharma", deal: "Website Redesign", stage: "Contacted", value: "₹1,20,000", dot: "bg-sky-400" },
+  { client: "Ravi Industries", deal: "SEO Retainer", stage: "Won", value: "₹60,000", dot: "bg-emerald-400" },
+];
+
+const features = [
+  { icon: Users, label: "Client Management" },
+  { icon: TrendingUp, label: "Deal Pipeline" },
+  { icon: MessageSquare, label: "Comments" },
+  { icon: Paperclip, label: "File Uploads" },
+  { icon: BarChart2, label: "Analytics" },
 ];
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden px-6 pb-20 pt-16 lg:px-8 lg:pb-28 lg:pt-24">
-      <div className="absolute inset-0 -z-10 bg-hero-grid bg-[size:100%_100%,36px_36px,36px_36px] opacity-40" />
-      <div className="absolute left-1/2 top-20 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-500/20 blur-3xl" />
+    <section className="relative overflow-hidden px-6 pb-24 pt-16 lg:px-8 lg:pb-32 lg:pt-24">
+      {/* Background blobs */}
+      <div className="absolute inset-0 -z-10 bg-hero-grid bg-[size:100%_100%,36px_36px,36px_36px] opacity-30" />
+      <div className="absolute left-1/4 top-0 -z-10 h-96 w-96 -translate-x-1/2 rounded-full bg-sky-500/15 blur-3xl" />
+      <div className="absolute right-1/4 top-20 -z-10 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
 
-      <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-[1.1fr_0.9fr]">
+        {/* Left — Copy */}
         <div className="animate-fade-in">
-          <Badge variant="accent" className="mb-6">
-            Built for solo operators and growing studios
+          <Badge variant="accent" className="mb-6 gap-2">
+            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            Built for Freelancers &amp; Small Businesses
           </Badge>
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-7xl">
-            Manage Your Freelance Business in One Place
+
+          <h1 className="max-w-2xl text-4xl font-semibold tracking-tight leading-tight sm:text-5xl lg:text-6xl xl:text-[4rem]">
+            Manage Clients, Deals &amp; Business Growth From One Simple CRM
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
-            Clients, invoices, tasks, and communication — all simplified.
+
+          <p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
+            Built for freelancers and small businesses who need a simple way to organize clients, manage deals, collaborate through comments, store files, and track business growth — without the complexity of enterprise CRMs.
           </p>
 
-          <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-            <Button asChild size="lg" className="group">
+          {/* Feature pills */}
+          <div className="mt-8 flex flex-wrap gap-2">
+            {features.map(({ icon: Icon, label }) => (
+              <div
+                key={label}
+                className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-muted-foreground backdrop-blur-sm"
+              >
+                <Icon className="h-3.5 w-3.5 text-sky-400" />
+                {label}
+              </div>
+            ))}
+          </div>
+
+          {/* CTAs */}
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <Button
+              asChild
+              size="lg"
+              className="group bg-accent hover:bg-accent/90 text-white shadow-xl shadow-accent/25 transition-all duration-300 hover:shadow-accent/40 hover:scale-[1.02]"
+            >
               <Link href="/signup">
-                Get Started
+                Create Free Account
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </Button>
-            <Button size="lg" variant="outline">
-              <Play className="mr-2 h-4 w-4" />
-              View Demo
-            </Button>
-          </div>
-
-          <div className="mt-10 flex flex-wrap gap-6 text-sm text-muted-foreground">
-            <div>
-              <p className="text-2xl font-semibold text-foreground">10k+</p>
-              <p>Freelancers onboarded</p>
-            </div>
-            <div>
-              <p className="text-2xl font-semibold text-foreground">4.9/5</p>
-              <p>Average satisfaction rating</p>
-            </div>
-            <div>
-              <p className="text-2xl font-semibold text-foreground">32%</p>
-              <p>Faster payment turnaround</p>
-            </div>
+            <p className="text-sm text-muted-foreground">No credit card required</p>
           </div>
         </div>
 
-        <Card className="animate-fade-in border-white/15 bg-white/5 p-3 [animation-delay:120ms]">
-          <CardContent className="space-y-4 p-3">
-            <div className="rounded-[1.25rem] border border-white/10 bg-slate-950/80 p-5">
-              <div className="mb-5 flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">Today’s snapshot</p>
-                  <h3 className="mt-1 text-xl font-semibold">Freelance dashboard</h3>
-                </div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-300">
-                  <TrendingUp className="h-5 w-5" />
-                </div>
+        {/* Right — Dashboard mockup */}
+        <Card className="animate-fade-in border-white/10 bg-white/[0.03] p-3 [animation-delay:150ms] shadow-glow">
+          <CardContent className="space-y-3 p-3">
+            {/* Header bar */}
+            <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-black/30 px-4 py-3">
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Dashboard</p>
+                <p className="mt-0.5 text-base font-semibold">Business Overview</p>
               </div>
+              <Badge variant="accent" className="text-xs">Live</Badge>
+            </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                {pipeline.map((item) => (
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-2">
+              {pipeline.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 transition hover:border-white/20 hover:bg-white/[0.05]"
+                >
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{item.label}</p>
+                  <p className={`mt-2 text-xl font-bold ${item.color}`}>{item.value}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Deal pipeline list */}
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-sm font-medium">Deal Pipeline</p>
+                <p className="text-xs text-muted-foreground">3 active</p>
+              </div>
+              <div className="space-y-2">
+                {deals.map((deal) => (
                   <div
-                    key={item.label}
-                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/20 hover:bg-white/[0.05]"
+                    key={deal.deal}
+                    className="flex items-center justify-between rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 transition hover:border-white/10"
                   >
-                    <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                      {item.label}
-                    </p>
-                    <p className="mt-3 text-2xl font-semibold">{item.value}</p>
+                    <div className="flex items-center gap-2.5">
+                      <span className={`h-2 w-2 rounded-full ${deal.dot}`} />
+                      <div>
+                        <p className="text-xs font-medium leading-none">{deal.deal}</p>
+                        <p className="mt-1 text-[11px] text-muted-foreground">{deal.client}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs font-semibold text-emerald-400">{deal.value}</p>
+                      <p className="text-[11px] text-muted-foreground">{deal.stage}</p>
+                    </div>
                   </div>
                 ))}
-              </div>
-
-              <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                <div className="mb-4 flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium">Client activity</p>
-                    <p className="text-sm text-muted-foreground">Latest updates across accounts</p>
-                  </div>
-                  <Badge>Live</Badge>
-                </div>
-
-                <div className="space-y-3">
-                  {activities.map((activity) => (
-                    <div
-                      key={activity.name}
-                      className="flex items-center justify-between rounded-2xl border border-white/5 bg-black/20 px-4 py-3 transition hover:border-white/15"
-                    >
-                      <div>
-                        <p className="font-medium">{activity.name}</p>
-                        <p className="text-sm text-muted-foreground">{activity.status}</p>
-                      </div>
-                      <p className="text-sm font-semibold text-emerald-300">{activity.amount}</p>
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
           </CardContent>

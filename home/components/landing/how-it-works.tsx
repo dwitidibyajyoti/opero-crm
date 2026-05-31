@@ -1,47 +1,71 @@
+import { Zap, Package, Rocket, Map } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
-const steps = [
+const reasons = [
   {
-    number: "01",
-    title: "Add Client",
-    description: "Capture contact details, proposals, and project context the moment a lead turns real.",
+    icon: Zap,
+    title: "Built For Freelancers",
+    description: "No unnecessary enterprise complexity. We built exactly what freelancers, consultants, and small businesses actually need — nothing more.",
+    color: "bg-amber-500/10 text-amber-400 ring-amber-500/20",
   },
   {
-    number: "02",
-    title: "Manage Work",
-    description: "Track tasks, milestones, files, and updates so every project stays on course.",
+    icon: Package,
+    title: "Everything In One Place",
+    description: "Clients, deals, comments, files, and analytics. One workspace, zero context switching.",
+    color: "bg-sky-500/10 text-sky-400 ring-sky-500/20",
   },
   {
-    number: "03",
-    title: "Get Paid",
-    description: "Send invoices, monitor status, and follow payment progress without chasing across tools.",
+    icon: Rocket,
+    title: "Easy To Start",
+    description: "Create an account and start managing your business immediately. No training, no setup calls, no complexity.",
+    color: "bg-violet-500/10 text-violet-400 ring-violet-500/20",
+  },
+  {
+    icon: Map,
+    title: "Growing Roadmap",
+    description: "New features are continuously being added — team collaboration, client portals, invoicing, and payments are coming.",
+    color: "bg-emerald-500/10 text-emerald-400 ring-emerald-500/20",
   },
 ];
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="px-6 py-20 lg:px-8">
+    <section className="px-6 py-20 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <div className="max-w-2xl">
-          <Badge className="mb-4">How It Works</Badge>
+        {/* Header */}
+        <div className="mx-auto max-w-2xl text-center">
+          <Badge className="mb-4">Why Choose Us</Badge>
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            From client intake to paid invoice in three clear steps
+            A CRM that respects your time and focus
           </h2>
+          <p className="mt-4 text-lg text-muted-foreground">
+            Designed for solo operators who need clarity, not complexity.
+          </p>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-3">
-          {steps.map((step) => (
-            <Card key={step.number} className="bg-white/[0.03]">
-              <CardContent className="p-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-400/20 bg-sky-400/10 text-sm font-semibold text-sky-200">
-                  {step.number}
-                </div>
-                <h3 className="mt-6 text-xl font-semibold">{step.title}</h3>
-                <p className="mt-3 leading-7 text-muted-foreground">{step.description}</p>
-              </CardContent>
-            </Card>
-          ))}
+        {/* Cards */}
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {reasons.map((reason, index) => {
+            const Icon = reason.icon;
+            return (
+              <Card
+                key={reason.title}
+                className="group border-white/[0.07] bg-white/[0.03] transition duration-300 hover:-translate-y-1.5 hover:border-white/20 hover:shadow-glow"
+                style={{ animationDelay: `${index * 100}ms` }}
+              >
+                <CardContent className="p-6">
+                  <div
+                    className={`mb-5 flex h-12 w-12 items-center justify-center rounded-2xl ring-1 transition group-hover:scale-110 ${reason.color}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-base font-semibold">{reason.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground">{reason.description}</p>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
     </section>

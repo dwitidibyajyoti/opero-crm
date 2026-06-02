@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Stage } from '@prisma/client';
 
-const ACTIVE_STAGES: Stage[] = [Stage.LEAD, Stage.CONTACTED, Stage.PROPOSAL_SENT];
+// Category constants replacing the old Stage enum
+const WON_CATEGORY = 'WON';
+const LOST_CATEGORY = 'LOST';
+const OPEN_CATEGORY = 'OPEN';
 
 @Injectable()
 export class DashboardService {
@@ -20,8 +22,7 @@ export class DashboardService {
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
-  // Helper — get all deal IDs and client IDs belonging to this user
-  // (matches the same ownership pattern used in deal.service.ts)
+  // Helper — get all client IDs belonging to this user
   // ─────────────────────────────────────────────────────────────────────────────
   private async getUserClientIds(userId: number): Promise<number[]> {
     const clients = await this.prisma.client.findMany({
@@ -62,13 +63,16 @@ export class DashboardService {
           clientId: { in: clientIds },
           ...(createdRange ? { createdAt: createdRange } : {}),
         },
-        select: { value: true, stage: true },
+        select: {
+          value: true,
+          stage: { select: { category: true } },
+        },
       }),
     ]);
 
-    const wonDeals = allDeals.filter((d) => d.stage === Stage.WON);
-    const lostDeals = allDeals.filter((d) => d.stage === Stage.LOST);
-    const activeDeals = allDeals.filter((d) => ACTIVE_STAGES.includes(d.stage));
+    const wonDeals = allDeals.filter((d) => d.stage.category === WON_CATEGORY);
+    const lostDeals = allDeals.filter((d) => d.stage.category === LOST_CATEGORY);
+    const activeDeals = allDeals.filter((d) => d.stage.category === OPEN_CATEGORY);
 
     const totalRevenue = wonDeals.reduce((sum, d) => sum + d.value, 0);
     const avgDealSize =
@@ -123,7 +127,7 @@ export class DashboardService {
 
     const deals = await this.prisma.deal.findMany({
       where: {
-        stage: Stage.WON,
+        stage: { category: WON_CATEGORY },
         clientId: { in: clientIds },
         ...(createdRange ? { createdAt: createdRange } : {}),
       },
@@ -135,22 +139,25 @@ export class DashboardService {
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
-  // Deal stage distribution
+  // Deal stage distribution — now uses dynamic stages
   // ─────────────────────────────────────────────────────────────────────────────
   async getDealStageDistribution(userId: number, from?: string, to?: string) {
     const createdRange = this.dateRange(from, to);
     const clientIds = await this.getUserClientIds(userId);
 
+    const allStages = await this.prisma.dealStage.findMany({
+      orderBy: { position: 'asc' },
+    });
+
     if (clientIds.length === 0) {
-      return Object.values(Stage).map((stage) => ({ stage, count: 0 }));
+      return allStages.map((s) => ({ stage: s.name, category: s.category, count: 0 }));
     }
 
-    const stages = Object.values(Stage);
     const counts = await Promise.all(
-      stages.map((stage) =>
+      allStages.map((s) =>
         this.prisma.deal.count({
           where: {
-            stage,
+            stageId: s.id,
             clientId: { in: clientIds },
             ...(createdRange ? { createdAt: createdRange } : {}),
           },
@@ -158,7 +165,11 @@ export class DashboardService {
       ),
     );
 
-    return stages.map((stage, i) => ({ stage, count: counts[i] }));
+    return allStages.map((s, i) => ({
+      stage: s.name,
+      category: s.category,
+      count: counts[i],
+    }));
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -273,7 +284,7 @@ export class DashboardService {
         id: true,
         title: true,
         value: true,
-        stage: true,
+        stage: { select: { id: true, name: true, category: true } },
         updatedAt: true,
         client: { select: { name: true } },
       },
@@ -309,7 +320,7 @@ export class DashboardService {
         id: true,
         title: true,
         value: true,
-        stage: true,
+        stage: { select: { id: true, name: true, category: true } },
         client: { select: { name: true } },
       },
     });

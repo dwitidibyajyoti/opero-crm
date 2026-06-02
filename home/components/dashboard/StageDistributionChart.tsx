@@ -10,13 +10,16 @@ import {
 } from "recharts";
 import { StageDistributionItem } from "@/lib/types/dashboard";
 
-const STAGE_META: Record<string, { label: string; color: string }> = {
-  LEAD: { label: "Lead", color: "#38bdf8" },
-  CONTACTED: { label: "Contacted", color: "#818cf8" },
-  PROPOSAL_SENT: { label: "Proposal Sent", color: "#f59e0b" },
-  WON: { label: "Won", color: "#34d399" },
-  LOST: { label: "Lost", color: "#f87171" },
-};
+const OPEN_COLORS = [
+  "#38bdf8", // Sky blue
+  "#818cf8", // Indigo
+  "#c084fc", // Purple
+  "#fb7185", // Rose/Pink
+  "#f59e0b", // Amber
+  "#fb923c", // Orange
+  "#2dd4bf", // Teal
+  "#a7f3d0", // Light emerald/mint
+];
 
 interface StageDistributionChartProps {
   data: StageDistributionItem[];
@@ -52,13 +55,29 @@ function renderCustomLabel({
 }
 
 export function StageDistributionChart({ data, loading }: StageDistributionChartProps) {
-  const chartData = data
-    .filter((d) => d.count > 0)
-    .map((d) => ({
-      name: STAGE_META[d.stage]?.label ?? d.stage,
+  // 1. Assign colors stably to all stages (including 0 counts) in order, so colors remain
+  // absolutely consistent for each stage even if a stage's deal count fluctuates to/from 0.
+  let openColorIndex = 0;
+  const coloredData = data.map((d) => {
+    let color = "";
+    if (d.category === "WON") {
+      color = "#34d399"; // Emerald-400 for Won
+    } else if (d.category === "LOST") {
+      color = "#f87171"; // Red-400 for Lost
+    } else {
+      color = OPEN_COLORS[openColorIndex % OPEN_COLORS.length];
+      openColorIndex++;
+    }
+
+    return {
+      name: d.stage,
       value: d.count,
-      color: STAGE_META[d.stage]?.color ?? "#888",
-    }));
+      color,
+    };
+  });
+
+  // 2. Filter out stages with 0 deals only for the visual representation in the pie chart
+  const chartData = coloredData.filter((d) => d.value > 0);
 
   return (
     <div className="h-full rounded-2xl border border-border bg-card/80 p-4 shadow-glow backdrop-blur sm:p-6">

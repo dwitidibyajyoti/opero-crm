@@ -25,16 +25,38 @@ export class ClientController {
   }
 
   @Get()
-  async findAll(@Req() req: any) {
-    return this.clientService.findAll(req.user.id);
+  async findAll(
+    @Req() req: any,
+    @Query('limit') limit?: string,
+    @Query('skip') skip?: string,
+  ) {
+    if (limit === undefined && skip === undefined) {
+      return this.clientService.findAll(req.user.id);
+    }
+    const limitNum = limit !== undefined ? Number(limit) : undefined;
+    const skipNum = skip !== undefined ? Number(skip) : undefined;
+    return this.clientService.findAll(req.user.id, limitNum, skipNum);
   }
 
   @Get('search')
-  async search(@Req() req: any, @Query('q') query: string) {
+  async search(
+    @Req() req: any,
+    @Query('q') query: string,
+    @Query('limit') limit?: string,
+    @Query('skip') skip?: string,
+  ) {
+    const limitNum = limit !== undefined ? Number(limit) : undefined;
+    const skipNum = skip !== undefined ? Number(skip) : undefined;
     if (!query) {
-      return this.clientService.findAll(req.user.id);
+      if (limit === undefined && skip === undefined) {
+        return this.clientService.findAll(req.user.id);
+      }
+      return this.clientService.findAll(req.user.id, limitNum, skipNum);
     }
-    return this.clientService.search(req.user.id, query);
+    if (limit === undefined && skip === undefined) {
+      return this.clientService.search(req.user.id, query);
+    }
+    return this.clientService.search(req.user.id, query, limitNum, skipNum);
   }
 
   @Get(':id')

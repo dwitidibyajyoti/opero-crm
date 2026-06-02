@@ -19,11 +19,23 @@ export type ClientInput = {
   notes?: string | null;
 };
 
-export async function getClients(query?: string) {
+export async function getClients(query?: string, limit?: number, skip?: number) {
   const trimmed = query?.trim();
+  const params = new URLSearchParams();
+  if (trimmed) {
+    params.set("q", trimmed);
+  }
+  if (limit !== undefined) {
+    params.set("limit", String(limit));
+  }
+  if (skip !== undefined) {
+    params.set("skip", String(skip));
+  }
+
+  const queryString = params.toString();
   const path = trimmed
-    ? `/client/search?q=${encodeURIComponent(trimmed)}`
-    : "/client";
+    ? `/client/search?${queryString}`
+    : `/client${queryString ? `?${queryString}` : ""}`;
 
   return serverApiFetch<Client[]>(path, { method: "GET" });
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Topbar } from "@/components/crm/Topbar";
 import { DealForm } from "@/components/crm/DealForm";
 import { getClients } from "@/lib/api/clients";
+import { getDealStages } from "@/lib/api/deal-stages";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { User } from "lucide-react";
@@ -13,7 +14,10 @@ export default async function NewDealPage({
 }) {
   const params = await searchParams;
   const preselectedClientId = params?.clientId ?? "";
-  const clients = await getClients().catch(() => []);
+  const [clients, stages] = await Promise.all([
+    getClients().catch(() => []),
+    getDealStages().catch(() => []),
+  ]);
 
   return (
     <>
@@ -40,6 +44,7 @@ export default async function NewDealPage({
           <DealForm
             mode="create"
             clients={clients}
+            stages={stages}
             initialValues={{ clientId: preselectedClientId }}
           />
         )}

@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Deal" ADD COLUMN     "position" INTEGER NOT NULL DEFAULT 0;

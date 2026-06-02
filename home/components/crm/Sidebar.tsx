@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Archive,
   ChevronsLeft,
   ChevronsRight,
   Handshake,
@@ -18,8 +19,9 @@ import Image from "next/image";
 
 const nav = [
   { href: "/app", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/app/clients", label: "Clients", icon: Users },
   { href: "/app/deals", label: "Deals", icon: KanbanSquare },
+  { href: "/app/clients", label: "Clients", icon: Users },
+  { href: "/app/archived", label: "Archived", icon: Archive },
   { href: "/app/profile", label: "Profile", icon: Settings },
 ];
 
@@ -49,6 +51,7 @@ export function Sidebar() {
     if (pathname === "/app") return "/app";
     if (pathname.startsWith("/app/clients")) return "/app/clients";
     if (pathname.startsWith("/app/deals")) return "/app/deals";
+    if (pathname.startsWith("/app/archived")) return "/app/archived";
     if (pathname.startsWith("/app/profile")) return "/app/profile";
     return "/app";
   }, [pathname]);

@@ -3,6 +3,7 @@ import { Topbar } from "@/components/crm/Topbar";
 import { DealForm } from "@/components/crm/DealForm";
 import { getDeal } from "@/lib/api/deals";
 import { getClients } from "@/lib/api/clients";
+import { getDealStages } from "@/lib/api/deal-stages";
 
 function formatDateForInput(dateStr?: string | null): string {
   if (!dateStr) return "";
@@ -26,9 +27,10 @@ export default async function EditDealPage({
     notFound();
   }
 
-  const [deal, clients] = await Promise.all([
+  const [deal, clients, stages] = await Promise.all([
     getDeal(dealId).catch(() => null),
     getClients().catch(() => []),
+    getDealStages().catch(() => []),
   ]);
 
   if (!deal) {
@@ -43,15 +45,17 @@ export default async function EditDealPage({
           mode="edit"
           dealId={deal.id}
           clients={clients}
+          stages={stages}
           initialValues={{
             title: deal.title ?? "",
             value: deal.value ? String(deal.value) : "",
             clientId: deal.clientId ? String(deal.clientId) : "",
-            stage: deal.stage ?? "LEAD",
+            stageId: deal.stageId ? String(deal.stageId) : "",
             startDate: formatDateForInput(deal.startDate),
             dueDate: formatDateForInput(deal.dueDate),
             description: deal.description ?? "",
             notes: deal.notes ?? "",
+            archived: !!deal.archivedAt,
           }}
         />
       </main>

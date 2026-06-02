@@ -2,7 +2,13 @@
 // Types for the CRM Dashboard API response
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type Stage = 'LEAD' | 'CONTACTED' | 'PROPOSAL_SENT' | 'WON' | 'LOST';
+export type StageCategory = 'OPEN' | 'WON' | 'LOST';
+
+export interface DynamicStage {
+  id: number;
+  name: string;
+  category: StageCategory;
+}
 
 export interface DashboardSummary {
   totalClients: number;
@@ -25,7 +31,8 @@ export interface RevenueGrowthPoint {
 }
 
 export interface StageDistributionItem {
-  stage: Stage;
+  stage: string;     // dynamic stage name
+  category: StageCategory;
   count: number;
 }
 
@@ -56,7 +63,7 @@ export interface RecentDeal {
   title: string;
   clientName: string;
   value: number;
-  stage: Stage;
+  stage: DynamicStage;
   updatedAt: string;
 }
 
@@ -65,7 +72,7 @@ export interface TopDeal {
   title: string;
   clientName: string;
   value: number;
-  stage: Stage;
+  stage: DynamicStage;
 }
 
 export interface DashboardData {

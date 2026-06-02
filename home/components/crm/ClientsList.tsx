@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Building2, Mail, Phone, ReceiptText, Globe, Download, ChevronDown, FolderOpen } from "lucide-react";
+import { Building2, Mail, Phone, ReceiptText, Globe, Download, ChevronDown, FolderOpen, Loader2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -13,14 +13,77 @@ import { Client } from "@/lib/api/clients";
 import { ActivityComposer } from "@/components/crm/ActivityComposer";
 import { ActivityList } from "@/components/crm/ActivityList";
 import { cn } from "@/lib/utils";
+import { getPaginatedClientsAction } from "@/lib/actions/clients";
 
 export function ClientsList({
   clients,
   query = "",
+  pageLimit = 10,
 }: {
   clients: Client[];
   query?: string;
+  pageLimit?: number;
 }) {
+  const [list, setList] = useState<Client[]>(clients);
+  const [skip, setSkip] = useState(pageLimit);
+  const [hasMore, setHasMore] = useState(clients.length >= pageLimit);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const observerTarget = useRef<HTMLDivElement | null>(null);
+
+  // Sync state when props change (from parent server-side search or cache revalidation)
+  useEffect(() => {
+    setList(clients);
+    setSkip(pageLimit);
+    setHasMore(clients.length >= pageLimit);
+  }, [clients, query, pageLimit]);
+
+  // Load next page of clients
+  async function loadMoreClients() {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+
+    try {
+      const res = await getPaginatedClientsAction(query, pageLimit, skip);
+      if (res.clients && res.clients.length > 0) {
+        setList((prev) => {
+          const existingIds = new Set(prev.map((c) => c.id));
+          const newItems = res.clients.filter((c) => !existingIds.has(c.id));
+          return [...prev, ...newItems];
+        });
+        setSkip((prev) => prev + pageLimit);
+        if (res.clients.length < pageLimit) {
+          setHasMore(false);
+        }
+      } else {
+        setHasMore(false);
+      }
+    } catch (err) {
+      console.error("Failed to load more clients:", err);
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
+  // IntersectionObserver trigger
+  useEffect(() => {
+    const target = observerTarget.current;
+    if (!target || !hasMore || loadingMore) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          loadMoreClients();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(target);
+    return () => {
+      if (target) observer.unobserve(target);
+    };
+  }, [hasMore, loadingMore, skip, query]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -33,20 +96,20 @@ export function ClientsList({
         </Button>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {clients.length === 0 ? (
-          <Card className="bg-white/[0.03] lg:col-span-2">
+      <div className="grid gap-4 xl:grid-cols-2">
+        {list.length === 0 ? (
+          <Card className="bg-white/[0.03] xl:col-span-2">
             <CardContent className="p-6 text-sm text-muted-foreground">No clients found.</CardContent>
           </Card>
         ) : null}
 
-        {clients.map((client) => (
+        {list.map((client) => (
           <Card
             key={client.id}
             className="bg-white/[0.03] transition hover:border-white/20 hover:bg-white/[0.05]"
           >
             <CardContent className="p-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6 flex-wrap">
                 <div className="min-w-0">
                   <p className="text-lg font-semibold">{client.name}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
@@ -63,18 +126,18 @@ export function ClientsList({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 sm:justify-end">
+                <div className="flex items-center gap-2 sm:justify-end flex-wrap">
                   <Button asChild variant="outline" size="sm">
                     <Link href={`/app/clients/${client.id}/edit`}>Edit</Link>
                   </Button>
-                  <Button asChild size="sm">
+                  <Button asChild size="sm" variant="default">
                     <Link href={`/app/deals/new?clientId=${client.id}`}>Create Deal</Link>
                   </Button>
                 </div>
               </div>
 
               <div className="mt-5 grid gap-3 rounded-2xl border border-white/10 bg-black/20 p-4 text-sm">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between flex-wrap gap-y-2">
                   <span className="inline-flex min-w-0 items-center gap-2 text-muted-foreground">
                     <Mail className="h-4 w-4" />
                     <span className="truncate">{client.email || "—"}</span>
@@ -97,6 +160,15 @@ export function ClientsList({
           </Card>
         ))}
       </div>
+
+      {/* Infinite Scroll Loader Target */}
+      {hasMore && (
+        <div ref={observerTarget} className="flex justify-center items-center py-6 w-full">
+          {loadingMore && (
+            <Loader2 className="h-6 w-6 animate-spin text-sky-400" />
+          )}
+        </div>
+      )}
     </div>
   );
 }

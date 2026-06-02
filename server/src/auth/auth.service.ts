@@ -72,7 +72,7 @@ export class AuthService {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'ClientLane <onboarding@resend.dev>',
+          from: process.env.NO_REPLY_EMAIL || 'ClientLane <noreply@clientlane.in>',
           to: [email],
           subject: 'Reset your ClientLane password',
           html: `
@@ -166,7 +166,7 @@ export class AuthService {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'ClientLane <onboarding@resend.dev>',
+          from: process.env.ONBOARDING_EMAIL || 'ClientLane <onboarding@clientlane.in>',
           to: [email],
           subject: 'Welcome to ClientLane!',
           html: `

@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { ClientModule } from './client/client.module';
 import { DealModule } from './deal/deal.module';
+import { DealStageModule } from './deal-stage/deal-stage.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
@@ -18,6 +19,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
     PrismaModule,
     ClientModule,
     DealModule,
+    DealStageModule,
     UsersModule,
     AuthModule,
     ActivityModule,
@@ -27,3 +29,4 @@ import { DashboardModule } from './dashboard/dashboard.module';
   providers: [AppService],
 })
 export class AppModule {}
+

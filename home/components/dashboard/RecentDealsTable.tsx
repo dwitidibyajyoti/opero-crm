@@ -2,27 +2,40 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { RecentDeal, Stage } from "@/lib/types/dashboard";
+import { RecentDeal, DynamicStage } from "@/lib/types/dashboard";
 import { formatDate, formatCurrency, cn } from "@/lib/utils";
 
-const STAGE_STYLES: Record<Stage, { label: string; className: string }> = {
-  LEAD: { label: "Lead", className: "bg-sky-400/10 text-sky-500 ring-sky-400/20 dark:text-sky-300" },
-  CONTACTED: { label: "Contacted", className: "bg-indigo-400/10 text-indigo-500 ring-indigo-400/20 dark:text-indigo-300" },
-  PROPOSAL_SENT: { label: "Proposal", className: "bg-amber-400/10 text-amber-600 ring-amber-400/20 dark:text-amber-300" },
-  WON: { label: "Won", className: "bg-emerald-400/10 text-emerald-600 ring-emerald-400/20 dark:text-emerald-300" },
-  LOST: { label: "Lost", className: "bg-rose-400/10 text-rose-500 ring-rose-400/20 dark:text-rose-300" },
+const STAGE_STYLES: Record<string, string> = {
+  lead: "bg-sky-400/10 text-sky-500 ring-sky-400/20 dark:text-sky-300",
+  contacted: "bg-indigo-400/10 text-indigo-500 ring-indigo-400/20 dark:text-indigo-300",
+  "proposal sent": "bg-amber-400/10 text-amber-600 ring-amber-400/20 dark:text-amber-300",
+  proposal: "bg-amber-400/10 text-amber-600 ring-amber-400/20 dark:text-amber-300",
+  won: "bg-emerald-400/10 text-emerald-600 ring-emerald-400/20 dark:text-emerald-300",
+  lost: "bg-rose-400/10 text-rose-500 ring-rose-400/20 dark:text-rose-300",
 };
 
-function StageBadge({ stage }: { stage: Stage }) {
-  const meta = STAGE_STYLES[stage];
+function StageBadge({ stage }: { stage: DynamicStage }) {
+  const nameKey = stage.name.toLowerCase().trim();
+  let className = STAGE_STYLES[nameKey];
+
+  if (!className) {
+    if (stage.category === "WON") {
+      className = "bg-emerald-400/10 text-emerald-600 ring-emerald-400/20 dark:text-emerald-300";
+    } else if (stage.category === "LOST") {
+      className = "bg-rose-400/10 text-rose-500 ring-rose-400/20 dark:text-rose-300";
+    } else {
+      className = "bg-sky-400/10 text-sky-500 ring-sky-400/20 dark:text-sky-300";
+    }
+  }
+
   return (
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ring-1",
-        meta.className,
+        className,
       )}
     >
-      {meta.label}
+      {stage.name}
     </span>
   );
 }

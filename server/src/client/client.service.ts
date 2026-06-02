@@ -47,10 +47,12 @@ export class ClientService {
     });
   }
 
-  async findAll(userId: number) {
+  async findAll(userId: number, limit?: number, skip?: number) {
     return this.prisma.client.findMany({
       where: { createdById: userId },
       orderBy: { createdAt: 'desc' },
+      ...(limit !== undefined ? { take: limit } : {}),
+      ...(skip !== undefined ? { skip } : {}),
     });
   }
 
@@ -66,7 +68,7 @@ export class ClientService {
     return client;
   }
 
-  async search(userId: number, query: string) {
+  async search(userId: number, query: string, limit?: number, skip?: number) {
     return this.prisma.client.findMany({
       where: {
         createdById: userId,
@@ -83,6 +85,8 @@ export class ClientService {
         ],
       },
       orderBy: { createdAt: 'desc' },
+      ...(limit !== undefined ? { take: limit } : {}),
+      ...(skip !== undefined ? { skip } : {}),
     });
   }
 

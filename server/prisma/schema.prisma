@@ -45,12 +45,25 @@ model Client {
   @@index([createdById])
 }
 
+model DealStage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  category  String   // "OPEN", "WON", "LOST"
+  position  Int      // Ordering of columns in the pipeline
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  deals     Deal[]
+}
+
 model Deal {
-  id          Int      @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   title       String
   description String?
   value       Float
-  stage       Stage    @default(LEAD)
+
+  stageId     Int
+  stage       DealStage  @relation(fields: [stageId], references: [id])
 
   startDate   DateTime?
   dueDate     DateTime?
@@ -62,6 +75,8 @@ model Deal {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   deletedAt   DateTime?
+  archivedAt  DateTime?
+  position    Int      @default(0)
 
   invoices    Invoice[]
   reminders   Reminder[]
@@ -101,13 +116,7 @@ model Reminder {
   deletedAt   DateTime?
 }
 
-enum Stage {
-  LEAD
-  CONTACTED
-  PROPOSAL_SENT
-  WON
-  LOST
-}
+// Stage enum removed — stages are now dynamic (see DealStage model)
 
 enum InvoiceStatus {
   DRAFT

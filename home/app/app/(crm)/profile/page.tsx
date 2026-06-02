@@ -7,6 +7,7 @@ import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { LogoutButton } from "@/components/crm/LogoutButton";
 import { ThemeToggle } from "@/components/crm/ThemeToggle";
 import { Topbar } from "@/components/crm/Topbar";
+import { PipelineSettings } from "@/components/crm/PipelineSettings";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -228,12 +229,16 @@ export default function ProfilePage() {
               <div className="mt-5">
                 <ThemeToggle />
               </div>
+            </CardContent>
+          </Card>
 
-              <Separator className="my-6" />
+          <PipelineSettings />
 
+          <Card className="bg-white/[0.03]">
+            <CardContent className="p-4 sm:p-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-sm font-medium">Session</p>
+                  <p className="text-sm font-semibold">Session</p>
                   <p className="mt-1 text-sm text-muted-foreground">Clear local session data and return to login.</p>
                 </div>
                 <LogoutButton className="w-full sm:w-auto" />

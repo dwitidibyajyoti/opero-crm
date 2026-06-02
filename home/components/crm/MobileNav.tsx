@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  Archive,
   Handshake,
   KanbanSquare,
   LayoutDashboard,
@@ -22,8 +23,9 @@ import Image from "next/image";
 
 const nav = [
   { href: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/app/clients", label: "Clients", icon: UserRound, exact: false },
   { href: "/app/deals", label: "Deals", icon: KanbanSquare, exact: false },
+  { href: "/app/clients", label: "Clients", icon: UserRound, exact: false },
+  { href: "/app/archived", label: "Archived", icon: Archive, exact: false },
   { href: "/app/profile", label: "Profile", icon: Settings, exact: false },
 ];
 

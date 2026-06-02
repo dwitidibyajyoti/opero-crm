@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2, Trash2, Archive } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -10,61 +10,60 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Client } from "@/lib/api/clients";
-import { Stage } from "@/lib/api/deals";
-import { saveDealAction, deleteDealAction } from "@/lib/actions/deals";
+import { DealStage } from "@/lib/api/deal-stages";
+import { saveDealAction, deleteDealAction, toggleArchiveDealAction } from "@/lib/actions/deals";
 
 type DealFormValues = {
   title: string;
   value: string;
   clientId: string;
-  stage: Stage;
+  stageId: string;
   startDate: string;
   dueDate: string;
   description: string;
   notes: string;
+  archived?: boolean;
 };
 
 const initial: DealFormValues = {
   title: "",
   value: "",
   clientId: "",
-  stage: "LEAD",
+  stageId: "",
   startDate: "",
   dueDate: "",
   description: "",
   notes: "",
 };
 
-const stages: { value: Stage; label: string }[] = [
-  { value: "LEAD", label: "Lead" },
-  { value: "CONTACTED", label: "Contacted" },
-  { value: "PROPOSAL_SENT", label: "Proposal Sent" },
-  { value: "WON", label: "Won" },
-  { value: "LOST", label: "Lost" },
-];
-
 export function DealForm({
   mode,
   dealId,
   clients,
+  stages,
   initialValues,
 }: {
   mode: "create" | "edit";
   dealId?: number;
   clients: Client[];
+  stages: DealStage[];
   initialValues?: Partial<DealFormValues>;
 }) {
   const router = useRouter();
   const [values, setValues] = useState<DealFormValues>({
     ...initial,
     clientId: clients[0]?.id ? String(clients[0].id) : "",
+    stageId: stages[0]?.id ? String(stages[0].id) : "",
     ...initialValues,
   });
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isArchiving, setIsArchiving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isDisabled = !values.title || !values.value || !values.clientId;
+  const isArchived = !!initialValues?.archived;
+
+  const isDisabled = !values.title || !values.value || !values.clientId || !values.stageId;
 
   function updateField(field: keyof DealFormValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -83,7 +82,7 @@ export function DealForm({
           title: values.title,
           value: Number(values.value),
           clientId: Number(values.clientId),
-          stage: values.stage,
+          stageId: Number(values.stageId),
           startDate: values.startDate || null,
           dueDate: values.dueDate || null,
           description: values.description || null,
@@ -124,6 +123,26 @@ export function DealForm({
       setError(e?.message || "Failed to delete deal");
     } finally {
       setIsDeleting(false);
+    }
+  }
+
+  async function onToggleArchive() {
+    if (!dealId || isArchiving) return;
+
+    setError(null);
+    setIsArchiving(true);
+    try {
+      const result = await toggleArchiveDealAction(dealId, !isArchived);
+      if (result.error) {
+        throw new Error(result.error);
+      }
+
+      router.push(isArchived ? "/app/deals" : "/app/archived");
+      router.refresh();
+    } catch (e: any) {
+      setError(e?.message || "Failed to toggle archive status");
+    } finally {
+      setIsArchiving(false);
     }
   }
 
@@ -182,13 +201,13 @@ export function DealForm({
               <Label htmlFor="deal-stage">Pipeline Stage</Label>
               <select
                 id="deal-stage"
-                value={values.stage}
-                onChange={(e) => updateField("stage", e.target.value as Stage)}
+                value={values.stageId}
+                onChange={(e) => updateField("stageId", e.target.value)}
                 className="flex h-11 w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-sm text-foreground ring-offset-background outline-none transition file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-sky-400/40 focus-visible:ring-2 focus-visible:ring-sky-400/20 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {stages.map((stage) => (
-                  <option key={stage.value} value={stage.value} className="bg-neutral-900 text-foreground">
-                    {stage.label}
+                  <option key={stage.id} value={stage.id} className="bg-neutral-900 text-foreground">
+                    {stage.name}
                   </option>
                 ))}
               </select>
@@ -240,16 +259,28 @@ export function DealForm({
             Cancel
           </Button>
           {mode === "edit" ? (
-            <Button
-              type="button"
-              variant="destructive"
-              className="w-full sm:w-auto"
-              onClick={onDelete}
-              disabled={isDeleting || isSaving}
-            >
-              {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
-              Delete
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="destructive"
+                className="w-full sm:w-auto"
+                onClick={onDelete}
+                disabled={isDeleting || isSaving || isArchiving}
+              >
+                {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+                Delete
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full sm:w-auto border-sky-500/20 bg-sky-500/5 hover:bg-sky-500/10 text-sky-400"
+                onClick={onToggleArchive}
+                disabled={isArchiving || isSaving || isDeleting}
+              >
+                {isArchiving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Archive className="mr-2 h-4 w-4" />}
+                {isArchived ? "Restore Deal" : "Archive Deal"}
+              </Button>
+            </>
           ) : null}
         </div>
 

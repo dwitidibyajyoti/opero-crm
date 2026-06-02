@@ -173,7 +173,7 @@ export function ClientForm({
 
         <Button type="submit" className="w-full sm:w-auto" disabled={isDisabled || isSaving}>
           {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-          {isSaving ? "Saving..." : mode === "create" ? "Create client" : "Update client"}
+          {isSaving ? "Saving..." : mode === "create" ? "Create client-0" : "Update client"}
         </Button>
       </div>
     </form>

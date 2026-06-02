@@ -4,18 +4,18 @@ import { PrismaService } from '../prisma/prisma.service';
 
 describe('ClientService', () => {
   let service: ClientService;
-  const prisma = {
-    client: {
-      create: jest.fn(),
-      findMany: jest.fn(),
-      findFirst: jest.fn(),
-      update: jest.fn(),
-      delete: jest.fn(),
-    },
-  };
+  let prisma: any;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    prisma = {
+      client: {
+        create: jest.fn(),
+        findMany: jest.fn(),
+        findFirst: jest.fn(),
+        update: jest.fn(),
+        delete: jest.fn(),
+      },
+    };
     prisma.client.findFirst.mockResolvedValue(null);
 
     const module: TestingModule = await Test.createTestingModule({

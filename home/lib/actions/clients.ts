@@ -43,3 +43,16 @@ export async function getClientsAction() {
     return { error: error?.message || "Failed to fetch clients", clients: [] };
   }
 }
+
+export async function getPaginatedClientsAction(
+  query?: string,
+  limit: number = 10,
+  skip: number = 0,
+) {
+  try {
+    const clients = await getClients(query, limit, skip);
+    return { clients };
+  } catch (error: any) {
+    return { error: error?.message || "Failed to fetch clients", clients: [] };
+  }
+}

@@ -1,9 +1,13 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Trust proxy for rate limiting (Render.com uses a load balancer/reverse proxy)
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
 
   // ── Global Input Validation ────────────────────────────────────────────────
   // whitelist: strips any properties not declared in a DTO (prevents mass assignment)

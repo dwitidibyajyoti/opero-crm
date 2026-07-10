@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { UpdateMeDto } from './dto/update-me.dto';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -27,16 +28,11 @@ export class UsersController {
   }
 
   @Put('me')
-  async updateMe(@Req() req: any, @Body() body: {
-    name?: string;
-    email?: string;
-    company?: string;
-    phone?: string;
-    notes?: string;
-  }) {
+  async updateMe(@Req() req: any, @Body() body: UpdateMeDto) {
     const userId = Number(req.user.id);
     const updatedUser = await this.usersService.update(userId, body);
     const { password, ...result } = updatedUser;
     return result;
   }
 }
+

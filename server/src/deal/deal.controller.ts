@@ -15,6 +15,7 @@ import {
 import { DealService } from './deal.service';
 import type { ReorderPayload } from './deal.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CreateDealDto, UpdateDealDto } from './dto/deal.dto';
 
 @Controller('deal')
 @UseGuards(JwtAuthGuard)
@@ -22,7 +23,7 @@ export class DealController {
   constructor(private readonly dealService: DealService) {}
 
   @Post()
-  async create(@Req() req: any, @Body() body: any) {
+  async create(@Req() req: any, @Body() body: CreateDealDto) {
     return this.dealService.create(req.user.id, body);
   }
 
@@ -35,9 +36,10 @@ export class DealController {
   ) {
     const isArchived = archived === 'true';
     if (limit === undefined && skip === undefined) {
-      return this.dealService.findAll(req.user.id, isArchived);
+      const deals = await this.dealService.findAll(req.user.id, isArchived);
+      return deals;
     }
-    const limitNum = limit !== undefined ? Number(limit) : undefined;
+    const limitNum = limit !== undefined ? Math.min(Number(limit), 200) : undefined;
     const skipNum = skip !== undefined ? Number(skip) : undefined;
     return this.dealService.findAll(req.user.id, isArchived, limitNum, skipNum);
   }
@@ -51,7 +53,7 @@ export class DealController {
     @Query('skip') skip?: string,
   ) {
     const isArchived = archived === 'true';
-    const limitNum = limit !== undefined ? Number(limit) : undefined;
+    const limitNum = limit !== undefined ? Math.min(Number(limit), 200) : undefined;
     const skipNum = skip !== undefined ? Number(skip) : undefined;
     if (!query) {
       if (limit === undefined && skip === undefined) {
@@ -112,7 +114,7 @@ export class DealController {
   }
 
   @Put(':id')
-  async update(@Req() req: any, @Param('id') id: string, @Body() body: any) {
+  async update(@Req() req: any, @Param('id') id: string, @Body() body: UpdateDealDto) {
     const numericId = Number(id);
     if (isNaN(numericId)) {
       throw new BadRequestException('Invalid deal ID');
@@ -129,3 +131,4 @@ export class DealController {
     return this.dealService.remove(req.user.id, numericId);
   }
 }
+

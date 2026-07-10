@@ -6,6 +6,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { CircleDollarSign, Calendar, GripVertical, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { useCurrency } from "./CurrencyProvider";
 
 export type BoardDeal = {
   id: string; // for dnd-kit e.g. "d_123"
@@ -24,13 +25,7 @@ export type BoardDeal = {
   archivedAt?: string | null;
 };
 
-function currency(value: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
+
 
 export function DealCard({
   deal,
@@ -43,6 +38,8 @@ export function DealCard({
   syncing?: boolean;
   onClick?: () => void;
 }) {
+  const { formatCurrency } = useCurrency();
+
   return (
     <div
       onClick={onClick}
@@ -80,7 +77,7 @@ export function DealCard({
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Badge className="inline-flex items-center gap-2">
           <CircleDollarSign className="h-3.5 w-3.5" />
-          {currency(deal.value)}
+          {formatCurrency(deal.value)}
         </Badge>
         <Badge className="inline-flex items-center gap-2">
           <Calendar className="h-3.5 w-3.5" />

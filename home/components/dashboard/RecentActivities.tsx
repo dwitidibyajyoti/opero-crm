@@ -6,19 +6,19 @@ import { MessageSquare, Users, KanbanSquare } from "lucide-react";
 import Link from "next/link";
 
 function EntityIcon({ type }: { type: string }) {
-  if (type === "client") return <Users className="h-3.5 w-3.5" />;
+  if (type === "client" || type === "client_notes") return <Users className="h-3.5 w-3.5" />;
   if (type === "deal") return <KanbanSquare className="h-3.5 w-3.5" />;
   return <MessageSquare className="h-3.5 w-3.5" />;
 }
 
 function entityHref(type: string, id: string): string {
-  if (type === "client") return `/app/clients/${id}`;
+  if (type === "client" || type === "client_notes") return `/app/clients/${id}`;
   if (type === "deal") return `/app/deals`;
   return "#";
 }
 
 function entityLabel(type: string): string {
-  if (type === "client") return "Client";
+  if (type === "client" || type === "client_notes") return "Client";
   if (type === "deal") return "Deal";
   return type;
 }

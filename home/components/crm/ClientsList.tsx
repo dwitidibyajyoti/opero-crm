@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Building2, Mail, Phone, ReceiptText, Globe, Download, ChevronDown, FolderOpen, Loader2 } from "lucide-react";
+import { Building2, Mail, Phone, ReceiptText, Globe, Download, ChevronDown, FolderOpen, Loader2, AlertCircle } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -175,9 +175,11 @@ export function ClientsList({
 
 function ClientNotesSection({ client }: { client: Client }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const activityListRef = useRef<any>(null);
 
   const handleComposerSubmit = async (data: { message: string; attachments: any[] }) => {
+    setError(null);
     try {
       const response = await fetch("/api/activities", {
         method: "POST",
@@ -194,14 +196,17 @@ function ClientNotesSection({ client }: { client: Client }) {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        alert(errorData.message || "Failed to post note. Please try again.");
+        const errorMsg = Array.isArray(errorData.message)
+          ? errorData.message.join(", ")
+          : errorData.message || "Failed to post note. Please try again.";
+        setError(errorMsg);
         return;
       }
 
       activityListRef.current?.refresh();
     } catch (err: any) {
       console.error("Failed to post client activity:", err);
-      alert(err.message || "Failed to post note. Please try again.");
+      setError(err.message || "Failed to post note. Please try again.");
     }
   };
 
@@ -248,6 +253,24 @@ function ClientNotesSection({ client }: { client: Client }) {
           </div>
 
           <Separator className="bg-black/[0.06] dark:bg-white/5 my-2" />
+
+          {/* Error Alert Message */}
+          {error && (
+            <div className="flex items-start gap-3 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-400 shadow-md animate-in fade-in slide-in-from-top-2 duration-300">
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
+              <div className="space-y-0.5 flex-1">
+                <h5 className="font-semibold text-rose-200">Error Posting Note</h5>
+                <p className="text-rose-300/90 leading-relaxed">{error}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setError(null)}
+                className="text-rose-400 hover:text-rose-200 transition text-xs font-semibold mt-0.5"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
 
           {/* Composer to type message/upload files */}
           <div className="rounded-xl border border-black/[0.06] dark:border-white/5 p-2 bg-black/[0.01] dark:bg-white/[0.01]">

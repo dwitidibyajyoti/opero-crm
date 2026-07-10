@@ -6,7 +6,6 @@ const footerLinks = [
     label: "Product",
     links: [
       { label: "Features", href: "#features" },
-      { label: "Roadmap", href: "#roadmap" },
       { label: "Pricing", href: "#pricing" },
     ],
   },

@@ -10,6 +10,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { RevenueGrowthPoint } from "@/lib/types/dashboard";
+import { useCurrency } from "@/components/crm/CurrencyProvider";
 
 function formatMonth(m: string): string {
   const [year, month] = m.split("-");
@@ -19,11 +20,7 @@ function formatMonth(m: string): string {
   });
 }
 
-function formatCurrency(value: number): string {
-  if (value >= 1_000_000) return `₹${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `₹${(value / 1_000).toFixed(1)}K`;
-  return `₹${value}`;
-}
+
 
 interface RevenueChartProps {
   data: RevenueGrowthPoint[];
@@ -31,6 +28,7 @@ interface RevenueChartProps {
 }
 
 export function RevenueChart({ data, loading }: RevenueChartProps) {
+  const { formatCurrency } = useCurrency();
   const chartData = data.map((d) => ({ ...d, month: formatMonth(d.month) }));
 
   return (

@@ -8,20 +8,24 @@ datasource db {
 }
 
 model User {
-  id                Int       @id @default(autoincrement())
-  email             String    @unique
-  password          String
-  name              String?
-  company           String?
-  phone             String?
-  notes             String?
-  resetToken        String?
-  resetTokenExpires DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-  deletedAt         DateTime?
+  id                  Int       @id @default(autoincrement())
+  email               String    @unique
+  password            String
+  name                String?
+  company             String?
+  phone               String?
+  notes               String?
+  currency            String?   @default("INR")
+  referralSource      String?
+  onboardingCompleted Boolean   @default(false)
+  resetToken          String?
+  resetTokenExpires   DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  deletedAt           DateTime?
 
-  clients           Client[]
+  clients             Client[]
+  dealStages          DealStage[]
 }
 
 model Client {
@@ -46,12 +50,15 @@ model Client {
 }
 
 model DealStage {
-  id        Int      @id @default(autoincrement())
-  name      String
-  category  String   // "OPEN", "WON", "LOST"
-  position  Int      // Ordering of columns in the pipeline
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          Int      @id @default(autoincrement())
+  name        String
+  category    String   // "OPEN", "WON", "LOST"
+  position    Int      // Ordering of columns in the pipeline
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdById Int?
+  createdBy   User?    @relation(fields: [createdById], references: [id])
 
   deals     Deal[]
 }

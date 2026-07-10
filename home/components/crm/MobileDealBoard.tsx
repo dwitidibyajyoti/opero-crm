@@ -5,14 +5,9 @@ import { ChevronDown, CircleDollarSign, Calendar, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { BoardDeal } from "./DealCard";
+import { useCurrency } from "./CurrencyProvider";
 
-function currency(value: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
+
 
 interface MobileDealBoardProps {
   stages: { id: string; label: string }[];
@@ -29,6 +24,7 @@ export function MobileDealBoard({
   moveDealToStage,
   onDealClick,
 }: MobileDealBoardProps) {
+  const { formatCurrency } = useCurrency();
   const [mobileOpenStages, setMobileOpenStages] = useState<Record<string, boolean>>({});
 
   // Sync mobileOpenStages when stages load
@@ -69,7 +65,7 @@ export function MobileDealBoard({
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <Badge variant="accent" className="font-semibold text-[10px]">{currency(totalValue)}</Badge>
+                <Badge variant="accent" className="font-semibold text-[10px]">{formatCurrency(totalValue)}</Badge>
                 <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200", isOpen ? "rotate-180" : "")} />
               </div>
             </button>
@@ -118,7 +114,7 @@ export function MobileDealBoard({
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         <Badge className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5">
                           <CircleDollarSign className="h-3 w-3" />
-                          {currency(deal.value)}
+                          {formatCurrency(deal.value)}
                         </Badge>
                         <Badge className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5">
                           <Calendar className="h-3 w-3" />

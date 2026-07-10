@@ -6,6 +6,7 @@ import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 
 import { LogoutButton } from "@/components/crm/LogoutButton";
 import { ThemeToggle } from "@/components/crm/ThemeToggle";
+import { useCurrency } from "@/components/crm/CurrencyProvider";
 import { Topbar } from "@/components/crm/Topbar";
 import { PipelineSettings } from "@/components/crm/PipelineSettings";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { getProfileAction, updateProfileAction } from "@/lib/actions/profile";
+import { CurrencySelect } from "@/components/crm/CurrencySelect";
 
 type FormState = {
   name: string;
@@ -22,6 +24,7 @@ type FormState = {
   company: string;
   phone: string;
   notes: string;
+  currency: string;
 };
 
 export default function ProfilePage() {
@@ -31,7 +34,10 @@ export default function ProfilePage() {
     company: "",
     phone: "",
     notes: "",
+    currency: "INR",
   });
+
+  const { setCurrency: setGlobalCurrency } = useCurrency();
 
   const [isLoading, setIsLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
@@ -50,6 +56,7 @@ export default function ProfilePage() {
             company: result.profile.company || "",
             phone: result.profile.phone || "",
             notes: result.profile.notes || "",
+            currency: result.profile.currency || "INR",
           });
         }
       } catch (e: any) {
@@ -86,12 +93,14 @@ export default function ProfilePage() {
           company: form.company.trim() || null,
           phone: form.phone.trim() || null,
           notes: form.notes.trim() || null,
+          currency: form.currency,
         });
 
         if (result.error) {
           setStatus({ type: "error", message: result.error });
         } else {
           setStatus({ type: "success", message: "Profile updated successfully." });
+          setGlobalCurrency(form.currency);
           if (result.profile) {
             setForm({
               name: result.profile.name || "",
@@ -99,6 +108,7 @@ export default function ProfilePage() {
               company: result.profile.company || "",
               phone: result.profile.phone || "",
               notes: result.profile.notes || "",
+              currency: result.profile.currency || "INR",
             });
           }
         }
@@ -186,6 +196,19 @@ export default function ProfilePage() {
                           value={form.phone}
                           onChange={(e) => handleChange("phone", e.target.value)}
                         />
+                      </div>
+                    </div>
+
+                    <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="currency">Currency</Label>
+                        <CurrencySelect
+                          value={form.currency}
+                          onChange={(code) => handleChange("currency", code)}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          All deal values will be displayed in this currency.
+                        </p>
                       </div>
                     </div>
 

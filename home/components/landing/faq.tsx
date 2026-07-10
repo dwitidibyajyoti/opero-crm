@@ -19,11 +19,11 @@ const faqs = [
   },
   {
     q: "Will more features be added?",
-    a: "Absolutely. The roadmap includes multi-user team collaboration (V2), client portals (V3), invoicing and billing (V4), and full payment workflows (V5). We're actively building and shipping new features.",
+    a: "Absolutely. We are constantly expanding the platform. Features like invoicing, team collaboration, and client payment processing are currently planned.",
   },
   {
     q: "Can I invite my team to collaborate?",
-    a: "Multi-user support is coming in Version 2 of the platform. Right now, the CRM is designed for single-user workspaces, which is perfect for solo freelancers and consultants.",
+    a: "Multi-user support is planned for a future update. Right now, the CRM is designed for single-user workspaces, which is perfect for solo freelancers and consultants.",
   },
   {
     q: "Do I need a credit card to sign up?",
@@ -58,7 +58,7 @@ export function FAQ() {
             <div className="mt-10 grid grid-cols-2 gap-4">
               {[
                 { label: "Features Live Now", value: "6" },
-                { label: "Versions Planned", value: "5" },
+                { label: "Invoicing", value: "Planned" },
                 { label: "Setup Time", value: "0 min" },
                 { label: "Credit Card", value: "Not needed" },
               ].map((stat) => (

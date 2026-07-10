@@ -22,17 +22,12 @@ import { Input } from "@/components/ui/input";
 import { Deal } from "@/lib/api/deals";
 import { Client } from "@/lib/api/clients";
 import { DealStage } from "@/lib/api/deal-stages";
-import { toggleArchiveDealAction, deleteDealAction, getPaginatedDealsAction } from "@/lib/actions/deals";
+import { toggleArchiveDealAction, deleteDealAction, getPaginatedDealsAction, restoreDealAction } from "@/lib/actions/deals";
 import { DealDetailModal } from "./DealDetailModal";
 import { BoardDeal } from "./DealCard";
+import { useCurrency } from "./CurrencyProvider";
 
-function currency(value: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
+
 
 export function ArchivedDealsList({
   deals,
@@ -47,6 +42,7 @@ export function ArchivedDealsList({
   query?: string;
   pageLimit?: number;
 }) {
+  const { formatCurrency } = useCurrency();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(query);
@@ -151,13 +147,18 @@ export function ArchivedDealsList({
     });
 
     try {
-      const res = await toggleArchiveDealAction(dealId, false);
-      if (res.error) {
+      // restoreDealAction calls redirect("/app/deals") server-side.
+      // This is more reliable than client-side router.push in Next.js 15 —
+      // the server-side redirect guarantees fresh data on the deals page.
+      const res = await restoreDealAction(dealId);
+      // If we reach here, it means the redirect didn't happen (error case)
+      if (res?.error) {
         alert(res.error);
-      } else {
-        router.refresh();
       }
-    } catch (err) {
+    } catch (err: any) {
+      // NEXT_REDIRECT is not a real error — Next.js throws it internally to signal
+      // a redirect. We should not treat it as an error.
+      if (err?.digest?.startsWith("NEXT_REDIRECT")) return;
       console.error("Failed to restore deal:", err);
     } finally {
       setSyncingDealIds((prev) => {
@@ -309,7 +310,7 @@ export function ArchivedDealsList({
                   <div className="flex flex-wrap gap-2 pt-1.5">
                     <Badge className="inline-flex items-center gap-1.5 py-1 px-2 text-xs bg-white/[0.04] hover:bg-white/[0.04]">
                       <CircleDollarSign className="h-3.5 w-3.5 text-sky-400" />
-                      {currency(deal.value)}
+                      {formatCurrency(deal.value)}
                     </Badge>
                     <Badge className="inline-flex items-center gap-1.5 py-1 px-2 text-xs bg-white/[0.04] hover:bg-white/[0.04]">
                       <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
@@ -391,8 +392,16 @@ export function ArchivedDealsList({
           clientsList={clients}
           onClose={() => setSelectedDeal(null)}
           onSaveSuccess={() => {
+            const wasArchived = !!selectedDeal?.archivedAt;
             setSelectedDeal(null);
-            router.refresh();
+            if (wasArchived) {
+              // Use hard navigation to guarantee fresh data on the deals board.
+              // window.location.href bypasses the Next.js router cache entirely,
+              // which is the safest approach when the server action doesn't redirect.
+              window.location.href = "/app/deals";
+            } else {
+              router.refresh();
+            }
           }}
         />
       )}

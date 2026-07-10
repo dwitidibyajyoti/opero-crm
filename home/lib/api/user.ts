@@ -7,6 +7,8 @@ export type UserProfile = {
   company?: string | null;
   phone?: string | null;
   notes?: string | null;
+  currency?: string | null;
+  onboardingCompleted: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -17,6 +19,7 @@ export type UserProfileInput = {
   company?: string | null;
   phone?: string | null;
   notes?: string | null;
+  currency?: string | null;
 };
 
 export async function getMe() {

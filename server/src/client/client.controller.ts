@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ClientService } from './client.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { Prisma } from '@prisma/client';
+import { CreateClientDto, UpdateClientDto } from './dto/client.dto';
 
 @Controller('client')
 @UseGuards(JwtAuthGuard)
@@ -20,7 +20,7 @@ export class ClientController {
   constructor(private readonly clientService: ClientService) {}
 
   @Post()
-  async create(@Req() req: any, @Body() body: Prisma.ClientCreateInput) {
+  async create(@Req() req: any, @Body() body: CreateClientDto) {
     return this.clientService.create(req.user.id, body);
   }
 
@@ -33,7 +33,7 @@ export class ClientController {
     if (limit === undefined && skip === undefined) {
       return this.clientService.findAll(req.user.id);
     }
-    const limitNum = limit !== undefined ? Number(limit) : undefined;
+    const limitNum = limit !== undefined ? Math.min(Number(limit), 200) : undefined;
     const skipNum = skip !== undefined ? Number(skip) : undefined;
     return this.clientService.findAll(req.user.id, limitNum, skipNum);
   }
@@ -45,7 +45,7 @@ export class ClientController {
     @Query('limit') limit?: string,
     @Query('skip') skip?: string,
   ) {
-    const limitNum = limit !== undefined ? Number(limit) : undefined;
+    const limitNum = limit !== undefined ? Math.min(Number(limit), 200) : undefined;
     const skipNum = skip !== undefined ? Number(skip) : undefined;
     if (!query) {
       if (limit === undefined && skip === undefined) {
@@ -68,7 +68,7 @@ export class ClientController {
   async update(
     @Req() req: any,
     @Param('id') id: string,
-    @Body() body: Prisma.ClientUpdateInput,
+    @Body() body: UpdateClientDto,
   ) {
     return this.clientService.update(req.user.id, Number(id), body);
   }
@@ -78,3 +78,4 @@ export class ClientController {
     return this.clientService.remove(req.user.id, Number(id));
   }
 }
+

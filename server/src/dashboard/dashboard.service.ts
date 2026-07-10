@@ -146,6 +146,7 @@ export class DashboardService {
     const clientIds = await this.getUserClientIds(userId);
 
     const allStages = await this.prisma.dealStage.findMany({
+      where: { createdById: userId },
       orderBy: { position: 'asc' },
     });
 
@@ -195,6 +196,7 @@ export class DashboardService {
     const orConditions: any[] = [];
     if (clientIdStrs.length > 0) {
       orConditions.push({ entityType: 'client', entityId: { in: clientIdStrs } });
+      orConditions.push({ entityType: 'client_notes', entityId: { in: clientIdStrs } });
     }
     if (dealIds.length > 0) {
       orConditions.push({ entityType: 'deal', entityId: { in: dealIds } });

@@ -3,9 +3,10 @@ export function ThemeScript() {
   const code = `
 (function () {
   try {
+    var isLanding = window.location.pathname === "/";
     var key = "clientlane_theme";
     var stored = localStorage.getItem(key);
-    var theme = stored || "system";
+    var theme = isLanding ? "dark" : (stored || "system");
     var root = document.documentElement;
 
     function apply(mode) {

@@ -1,4 +1,4 @@
-import { Zap, Package, Rocket, Map } from "lucide-react";
+import { Zap, Package, Rocket, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -22,9 +22,9 @@ const reasons = [
     color: "bg-violet-500/10 text-violet-400 ring-violet-500/20",
   },
   {
-    icon: Map,
-    title: "Growing Roadmap",
-    description: "New features are continuously being added — team collaboration, client portals, invoicing, and payments are coming.",
+    icon: Sparkles,
+    title: "Continuous Updates",
+    description: "We regularly release updates, enhancements, and new client features without ever interrupting your daily workflow.",
     color: "bg-emerald-500/10 text-emerald-400 ring-emerald-500/20",
   },
 ];

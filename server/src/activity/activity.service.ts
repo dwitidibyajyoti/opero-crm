@@ -115,12 +115,19 @@ export class ActivityService {
   }
 
   async findAll(
+    userId: number,
     entityType: string,
     entityId: string,
     page = 1,
     limit = 10,
   ) {
     try {
+      // ── Ownership check ────────────────────────────────────────────────────
+      // Verify the requesting user owns the entity before returning its activities.
+      // This prevents any authenticated user from reading another user's data
+      // by guessing or enumerating entity IDs.
+      await this.verifyEntityOwnership(userId, entityType, entityId);
+
       const skip = (page - 1) * limit;
 
       const [activities, totalItems] = await Promise.all([
@@ -199,6 +206,7 @@ export class ActivityService {
     }
   }
 
+
   async deleteAttachment(userId: number, attachmentId: string) {
     try {
       const attachment = await this.prisma.activityAttachment.findUnique({
@@ -229,4 +237,51 @@ export class ActivityService {
       throw error;
     }
   }
+
+  // ─── Private Helpers ────────────────────────────────────────────────────────
+
+  /**
+   * Verifies that the entity identified by (entityType, entityId) belongs to
+   * the given userId. Throws ForbiddenException if the entity does not exist or
+   * belongs to a different user, preventing IDOR (Insecure Direct Object Reference)
+   * attacks across activity endpoints.
+   *
+   * Supported entity types: 'deal', 'client'
+   */
+  private async verifyEntityOwnership(
+    userId: number,
+    entityType: string,
+    entityId: string,
+  ): Promise<void> {
+    const id = Number(entityId);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new ForbiddenException('Invalid entity ID');
+    }
+
+    if (entityType === 'deal') {
+      // A deal belongs to the user if its client was created by that user
+      const deal = await this.prisma.deal.findFirst({
+        where: {
+          id,
+          client: { createdById: userId },
+        },
+        select: { id: true },
+      });
+      if (!deal) {
+        throw new ForbiddenException('You do not have access to this deal');
+      }
+    } else if (entityType === 'client' || entityType === 'client_notes') {
+      const client = await this.prisma.client.findFirst({
+        where: { id, createdById: userId },
+        select: { id: true },
+      });
+      if (!client) {
+        throw new ForbiddenException('You do not have access to this client');
+      }
+    } else {
+      // Unknown entity type — reject to prevent bypassing via unknown types
+      throw new ForbiddenException('Unknown entity type');
+    }
+  }
 }
+

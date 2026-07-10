@@ -10,6 +10,7 @@ import {
   forgotPassword,
   verifyResetToken,
   resetPassword,
+  completeOnboarding,
 } from "@/lib/api/auth";
 
 type AuthResult = {
@@ -89,6 +90,12 @@ export async function registerAction(payload: {
     }
 
     await register(payload);
+
+    // Auto-login after successful registration
+    const data = await login({ email: payload.email, password: payload.password });
+    const cookieStore = await cookies();
+    cookieStore.set(ACCESS_TOKEN_COOKIE, data.access_token, authCookieOptions);
+
     return {};
   } catch (error: any) {
     return { error: getFriendlyErrorMessage(error, "Unable to create account. Please try again.") };
@@ -129,6 +136,19 @@ export async function resetPasswordAction(payload: { token: string; password: st
     return { success: true };
   } catch (error: any) {
     return { error: getFriendlyErrorMessage(error, "Unable to reset password. Please try again.") };
+  }
+}
+
+export async function completeOnboardingAction(payload: {
+  referralSource: string;
+  currency: string;
+  dealStages: string[];
+}): Promise<AuthResult> {
+  try {
+    await completeOnboarding(payload);
+    return {};
+  } catch (error: any) {
+    return { error: getFriendlyErrorMessage(error, "Unable to complete onboarding. Please try again.") };
   }
 }
 

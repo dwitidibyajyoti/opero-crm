@@ -2,7 +2,8 @@
 
 import { Trophy } from "lucide-react";
 import { TopDeal, DynamicStage } from "@/lib/types/dashboard";
-import { formatCurrency, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useCurrency } from "@/components/crm/CurrencyProvider";
 
 const STAGE_STYLES: Record<string, string> = {
   lead: "bg-sky-400/10 text-sky-500 ring-sky-400/20 dark:text-sky-300",
@@ -86,6 +87,7 @@ interface TopDealsTableProps {
 }
 
 export function TopDealsTable({ deals, loading }: TopDealsTableProps) {
+  const { formatCurrency } = useCurrency();
   return (
     <div className="rounded-2xl border border-border bg-card/80 shadow-glow backdrop-blur">
       <div className="flex items-center gap-2 px-4 pb-3 pt-4 sm:px-6 sm:pt-6 sm:pb-4">

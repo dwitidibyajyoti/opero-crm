@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { RecentDeal, DynamicStage } from "@/lib/types/dashboard";
-import { formatDate, formatCurrency, cn } from "@/lib/utils";
+import { formatDate, cn } from "@/lib/utils";
+import { useCurrency } from "@/components/crm/CurrencyProvider";
 
 const STAGE_STYLES: Record<string, string> = {
   lead: "bg-sky-400/10 text-sky-500 ring-sky-400/20 dark:text-sky-300",
@@ -20,11 +21,11 @@ function StageBadge({ stage }: { stage: DynamicStage }) {
 
   if (!className) {
     if (stage.category === "WON") {
-      className = "bg-emerald-400/10 text-emerald-600 ring-emerald-400/20 dark:text-emerald-300";
+      className = "bg-emerald-400/10 text-emerald-600 ring-emerald-400/20 dark:text-emerald-300 ";
     } else if (stage.category === "LOST") {
-      className = "bg-rose-400/10 text-rose-500 ring-rose-400/20 dark:text-rose-300";
+      className = "bg-rose-400/10 text-rose-500 ring-rose-400/20 dark:text-rose-300 ";
     } else {
-      className = "bg-sky-400/10 text-sky-500 ring-sky-400/20 dark:text-sky-300";
+      className = "bg-sky-400/10 text-sky-500 ring-sky-400/20 dark:text-sky-300 ";
     }
   }
 
@@ -68,6 +69,7 @@ interface RecentDealsTableProps {
 }
 
 export function RecentDealsTable({ deals, loading }: RecentDealsTableProps) {
+  const { formatCurrency } = useCurrency();
   return (
     <div className="rounded-2xl border border-border bg-card/80 shadow-glow backdrop-blur">
       <div className="flex items-center justify-between px-4 pb-3 pt-4 sm:px-6 sm:pt-6 sm:pb-4">
@@ -131,7 +133,7 @@ export function RecentDealsTable({ deals, loading }: RecentDealsTableProps) {
                   <td className="px-4 py-3 font-medium text-emerald-600 dark:text-emerald-400">
                     {formatCurrency(deal.value)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3" style={{width:'7rem'}}>
                     <StageBadge stage={deal.stage} />
                   </td>
                   <td className="hidden px-4 py-3 text-muted-foreground lg:table-cell">

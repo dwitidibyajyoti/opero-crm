@@ -13,8 +13,9 @@ export class DealStageService {
   constructor(private prisma: PrismaService) {}
 
   /** Return all stages ordered by position */
-  async findAll() {
+  async findAll(userId: number) {
     return this.prisma.dealStage.findMany({
+      where: { createdById: userId },
       orderBy: { position: 'asc' },
       include: {
         _count: {
@@ -25,8 +26,10 @@ export class DealStageService {
   }
 
   /** Create a new OPEN stage. Enforces max 10 limit. */
-  async create(data: { name: string }) {
-    const count = await this.prisma.dealStage.count();
+  async create(userId: number, data: { name: string }) {
+    const count = await this.prisma.dealStage.count({
+      where: { createdById: userId },
+    });
     if (count >= MAX_STAGES) {
       throw new BadRequestException(
         `You have reached the maximum of ${MAX_STAGES} pipeline stages. Keeping your pipeline focused ensures a more efficient sales process.`,
@@ -35,7 +38,7 @@ export class DealStageService {
 
     // Find the position just before WON (always second-to-last before WON/LOST)
     const wonStage = await this.prisma.dealStage.findFirst({
-      where: { category: 'WON' },
+      where: { createdById: userId, category: 'WON' },
       orderBy: { position: 'asc' },
     });
 
@@ -43,7 +46,7 @@ export class DealStageService {
 
     // Shift WON and LOST positions up by 1
     await this.prisma.dealStage.updateMany({
-      where: { position: { gte: insertPosition } },
+      where: { createdById: userId, position: { gte: insertPosition } },
       data: { position: { increment: 1 } },
     });
 
@@ -52,13 +55,14 @@ export class DealStageService {
         name: data.name.trim(),
         category: 'OPEN',
         position: insertPosition,
+        createdById: userId,
       },
     });
   }
 
   /** Rename a stage. WON and LOST can only have their name changed, not their category. */
-  async update(id: number, data: { name?: string }) {
-    const stage = await this.prisma.dealStage.findUnique({ where: { id } });
+  async update(userId: number, id: number, data: { name?: string }) {
+    const stage = await this.prisma.dealStage.findFirst({ where: { id, createdById: userId } });
     if (!stage) throw new NotFoundException('Stage not found');
 
     const updateData: any = {};
@@ -73,8 +77,9 @@ export class DealStageService {
   }
 
   /** Reorder stages. Accepts an ordered array of stage IDs. Preserves WON/LOST at end. */
-  async reorder(orderedIds: number[]) {
+  async reorder(userId: number, orderedIds: number[]) {
     const allStages = await this.prisma.dealStage.findMany({
+      where: { createdById: userId },
       orderBy: { position: 'asc' },
     });
 
@@ -95,7 +100,7 @@ export class DealStageService {
       ),
     );
 
-    return this.findAll();
+    return this.findAll(userId);
   }
 
   /**
@@ -104,9 +109,9 @@ export class DealStageService {
    * - If the stage has active deals, they are migrated to the next stage (N+1 by position).
    * - Returns metadata so the frontend can show a confirmation dialog before calling this.
    */
-  async remove(id: number) {
-    const stage = await this.prisma.dealStage.findUnique({
-      where: { id },
+  async remove(userId: number, id: number) {
+    const stage = await this.prisma.dealStage.findFirst({
+      where: { id, createdById: userId },
     });
 
     if (!stage) throw new NotFoundException('Stage not found');
@@ -127,7 +132,7 @@ export class DealStageService {
 
     // Find next stage (N+1 by position, skip deleted stage)
     const nextStage = await this.prisma.dealStage.findFirst({
-      where: { position: { gt: stage.position } },
+      where: { createdById: userId, position: { gt: stage.position } },
       orderBy: { position: 'asc' },
     });
 
@@ -150,6 +155,7 @@ export class DealStageService {
 
     // Compact positions
     const remaining = await this.prisma.dealStage.findMany({
+      where: { createdById: userId },
       orderBy: { position: 'asc' },
     });
     await Promise.all(
@@ -175,9 +181,9 @@ export class DealStageService {
    * Preview what would happen if a stage were deleted.
    * Used by the frontend to show confirmation dialog BEFORE the user confirms.
    */
-  async previewDelete(id: number) {
-    const stage = await this.prisma.dealStage.findUnique({
-      where: { id },
+  async previewDelete(userId: number, id: number) {
+    const stage = await this.prisma.dealStage.findFirst({
+      where: { id, createdById: userId },
     });
 
     if (!stage) throw new NotFoundException('Stage not found');
@@ -197,7 +203,7 @@ export class DealStageService {
     const dealCount = activeCount + archivedCount;
 
     const nextStage = await this.prisma.dealStage.findFirst({
-      where: { position: { gt: stage.position } },
+      where: { createdById: userId, position: { gt: stage.position } },
       orderBy: { position: 'asc' },
     });
 

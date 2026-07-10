@@ -16,6 +16,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ActivityService } from './activity.service';
 import { S3Service } from './s3.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CreateActivityDto } from './dto/create-activity.dto';
 
 @Controller('activities')
 @UseGuards(JwtAuthGuard)
@@ -28,27 +29,9 @@ export class ActivityController {
   @Post()
   async create(
     @Req() req: any,
-    @Body()
-    body: {
-      entityType: string;
-      entityId: string;
-      message?: string;
-      attachments?: {
-        type: string;
-        value: string;
-        meta?: {
-          fileName?: string;
-          mimeType?: string;
-          size?: number;
-        };
-      }[];
-    },
+    @Body() body: CreateActivityDto,
   ) {
-    if (!body.entityType || !body.entityId) {
-      throw new BadRequestException('entityType and entityId are required');
-    }
-
-    // Validation: Max 5 files per comment
+    // Validation: Max 5 files per comment (also enforced by DTO @ArrayMaxSize)
     if (body.attachments && body.attachments.length > 5) {
       throw new BadRequestException('Maximum 5 files can be attached per comment');
     }
@@ -69,15 +52,17 @@ export class ActivityController {
 
   @Get(':entityType/:entityId')
   async findAll(
+    @Req() req: any,
     @Param('entityType') entityType: string,
     @Param('entityId') entityId: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    const pageNum = page ? Number(page) : 1;
-    const limitNum = limit ? Number(limit) : 10;
-    return this.activityService.findAll(entityType, entityId, pageNum, limitNum);
+    const pageNum = page ? Math.max(1, Number(page)) : 1;
+    const limitNum = limit ? Math.min(Math.max(1, Number(limit)), 50) : 10;
+    return this.activityService.findAll(req.user.id, entityType, entityId, pageNum, limitNum);
   }
+
 
   @Post('upload')
   @UseInterceptors(

@@ -89,7 +89,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       }
 
       if (isSignup) {
-        router.push("/login");
+        router.push("/onboarding");
       } else {
         router.push("/app/clients");
         router.refresh();

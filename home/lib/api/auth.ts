@@ -1,6 +1,7 @@
 import {
   ACCESS_TOKEN_COOKIE,
   serverApiFetchWithToken,
+  serverApiFetch,
 } from "@/lib/api/server";
 
 export type LoginPayload = {
@@ -53,6 +54,19 @@ export async function verifyResetToken(token: string) {
 
 export async function resetPassword(payload: { token: string; password: string }) {
   return serverApiFetchWithToken<{ success: boolean; message: string }>("/auth/reset-password", null, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export type OnboardingPayload = {
+  referralSource: string;
+  currency: string;
+  dealStages: string[];
+};
+
+export async function completeOnboarding(payload: OnboardingPayload) {
+  return serverApiFetch<{ success: boolean }>("/auth/onboarding", {
     method: "POST",
     body: JSON.stringify(payload),
   });

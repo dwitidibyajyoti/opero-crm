@@ -6,14 +6,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { BoardDeal, SortableDeal } from "./DealCard";
+import { useCurrency } from "./CurrencyProvider";
 
-function currency(value: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
+
 
 export function StageColumn({
   id,
@@ -28,6 +23,7 @@ export function StageColumn({
   syncingDealIds: Set<number>;
   onDealClick: (deal: BoardDeal) => void;
 }) {
+  const { formatCurrency } = useCurrency();
   const { setNodeRef, isOver } = useDroppable({ id });
   const totalValue = deals.reduce((sum, d) => sum + d?.value, 0);
 
@@ -39,7 +35,7 @@ export function StageColumn({
             <p className="text-sm font-semibold text-foreground/90">{label}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{deals.length} {deals.length === 1 ? "deal" : "deals"}</p>
           </div>
-          <Badge variant="accent" className="font-semibold">{currency(totalValue)}</Badge>
+          <Badge variant="accent" className="font-semibold">{formatCurrency(totalValue)}</Badge>
         </div>
 
         <div

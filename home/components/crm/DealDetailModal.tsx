@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useTransition } from "react";
-import { X, MessageSquare, Loader2, Trash2, Edit3, Globe, Download, Archive } from "lucide-react";
+import { X, MessageSquare, Loader2, Trash2, Edit3, Globe, Download, Archive, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCurrency } from "./CurrencyProvider";
 import { Badge } from "@/components/ui/badge";
 import { ActivityList, ActivityListRef } from "./ActivityList";
 import { ActivityComposer } from "./ActivityComposer";
@@ -10,13 +11,7 @@ import { BoardDeal } from "./DealCard";
 import { Client } from "@/lib/api/clients";
 import { saveDealAction, deleteDealAction, toggleArchiveDealAction } from "@/lib/actions/deals";
 
-function currency(value: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
+
 
 export function DealDetailModal({
   deal,
@@ -31,10 +26,12 @@ export function DealDetailModal({
   onClose: () => void;
   onSaveSuccess: () => void;
 }) {
+  const { formatCurrency, currency: userCurrency } = useCurrency();
   const [activeTab, setActiveTab] = useState<"details" | "comments">("details");
   const [isEditing, setIsEditing] = useState(true); // Default to edit mode in your flow
   const [showFullDesc, setShowFullDesc] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+  const [commentError, setCommentError] = useState<string | null>(null);
   const [descriptionAttachments, setDescriptionAttachments] = useState<any[]>([]);
 
   const [isSaving, startSaveTransition] = useTransition();
@@ -47,41 +44,26 @@ export function DealDetailModal({
     title: deal.title,
     value: String(deal.value),
     clientId: String(deal.clientId),
-    stage: deal.startDate ? "TBD" : "LEAD", // Fallback setup or dynamic stage
+    stage: String(deal.stageId), // Use the actual stage ID from the deal
     startDate: deal.startDate ? deal.startDate.split("T")[0] : "",
     dueDate: deal.dueDate ? deal.dueDate.split("T")[0] : "",
     description: deal.description ?? "",
     notes: deal.notes ?? "",
   });
 
-  // Sync editValues if deal changes
+  // Sync editValues when the deal prop changes (e.g. different deal opened)
   useEffect(() => {
-    // Attempt to locate matching stage
     setEditValues({
       title: deal.title,
       value: String(deal.value),
       clientId: String(deal.clientId),
-      stage: "", // Set dynamically from parent board mapping or lookup
+      stage: String(deal.stageId), // Always sync from the deal's actual stageId
       startDate: deal.startDate ? deal.startDate.split("T")[0] : "",
       dueDate: deal.dueDate ? deal.dueDate.split("T")[0] : "",
       description: deal.description ?? "",
       notes: deal.notes ?? "",
     });
   }, [deal]);
-
-  // Load correct stage dynamically from initialStages list on mount
-  useEffect(() => {
-    // Find stage from ID
-    const findSelectedStageId = () => {
-      // Find parent stages matching the deal dbId or keep it in sync
-      return stages[0]?.id || "";
-    };
-    
-    setEditValues((curr) => ({
-      ...curr,
-      stage: findSelectedStageId(),
-    }));
-  }, [stages, deal]);
 
   const fetchDescriptionAttachments = async (dealId: number) => {
     try {
@@ -110,6 +92,7 @@ export function DealDetailModal({
   }, [deal.dbId]);
 
   const handleCommentSubmit = async (data: { message: string; attachments: any[] }) => {
+    setCommentError(null);
     try {
       const response = await fetch("/api/activities", {
         method: "POST",
@@ -127,10 +110,15 @@ export function DealDetailModal({
       if (response.ok) {
         commentsActivityListRef.current?.refresh();
       } else {
-        console.error("Failed to submit comment");
+        const errorData = await response.json().catch(() => ({}));
+        const errorMsg = Array.isArray(errorData.message)
+          ? errorData.message.join(", ")
+          : errorData.message || "Failed to submit comment. Please try again.";
+        setCommentError(errorMsg);
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error("Comment submit error:", e);
+      setCommentError(e.message || "Failed to submit comment. Please try again.");
     }
   };
 
@@ -228,10 +216,10 @@ export function DealDetailModal({
             {/* Stat chips — scrollable row on mobile */}
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
               {[
-                { label: "Value", value: currency(deal.value), color: "text-sky-400" },
+                { label: "Value", value: formatCurrency(deal.value), color: "text-sky-400" },
                 { 
                   label: "Stage", 
-                  value: stages.find(s => s.id === (isEditing ? editValues.stage : String(stages[0]?.id)))?.label ?? "Lead", 
+                  value: stages.find(s => s.id === editValues.stage)?.label ?? "—", 
                   color: "text-foreground" 
                 },
                 { label: "Start", value: deal.startDate ? new Date(deal.startDate).toLocaleDateString("en-IN", { month: "short", day: "numeric" }) : "—", color: "text-foreground" },
@@ -312,7 +300,7 @@ export function DealDetailModal({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground" htmlFor="modal-value">Value (INR)</label>
+                      <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground" htmlFor="modal-value">Value ({userCurrency})</label>
                       <input
                         id="modal-value"
                         type="number"
@@ -522,6 +510,24 @@ export function DealDetailModal({
                   emptyMessage="No comments posted on this deal yet."
                   className="max-h-[240px] overflow-y-auto pr-1 sm:max-h-[280px]"
                 />
+
+                {/* Error Alert Message */}
+                {commentError && (
+                  <div className="flex items-start gap-3 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-400 shadow-md animate-in fade-in slide-in-from-top-2 duration-300">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
+                    <div className="space-y-0.5 flex-1">
+                      <h5 className="font-semibold text-rose-200">Error Posting Comment</h5>
+                      <p className="text-rose-300/90 leading-relaxed">{commentError}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCommentError(null)}
+                      className="text-rose-400 hover:text-rose-200 transition text-xs font-semibold mt-0.5"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                )}
 
                 {/* Composer */}
                 <ActivityComposer

@@ -1,6 +1,7 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
+import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 
@@ -8,7 +9,8 @@ import * as crypto from 'crypto';
 export class AuthService {
   constructor(
     private usersService: UsersService,
-    private jwtService: JwtService
+    private jwtService: JwtService,
+    private prisma: PrismaService
   ) {}
 
   async validateUser(email: string, pass: string): Promise<any> {
@@ -35,6 +37,57 @@ export class AuthService {
       });
     }
     return user;
+  }
+
+  async completeOnboarding(userId: number, data: { referralSource: string; currency: string; dealStages: string[] }) {
+    const { referralSource, currency, dealStages } = data;
+
+    // Update user details
+    await this.usersService.update(userId, {
+      referralSource,
+      currency,
+      onboardingCompleted: true,
+    });
+
+    // Delete existing stages for this user just in case (optional, but good for idempotency)
+    await this.prisma.dealStage.deleteMany({
+      where: { createdById: userId },
+    });
+
+    // Create custom stages for this user
+    const stagesToCreate: any[] = [];
+
+    dealStages.forEach((name, index) => {
+      stagesToCreate.push({
+        name: name.trim(),
+        category: 'OPEN',
+        position: index,
+        createdById: userId,
+      });
+    });
+
+    // Add WON stage
+    stagesToCreate.push({
+      name: 'Won',
+      category: 'WON',
+      position: dealStages.length,
+      createdById: userId,
+    });
+
+    // Add LOST stage
+    stagesToCreate.push({
+      name: 'Lost',
+      category: 'LOST',
+      position: dealStages.length + 1,
+      createdById: userId,
+    });
+
+    // Bulk create
+    await this.prisma.dealStage.createMany({
+      data: stagesToCreate,
+    });
+
+    return { success: true };
   }
 
   async forgotPassword(email: string): Promise<{ success: boolean; message: string }> {

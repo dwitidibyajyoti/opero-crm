@@ -11,12 +11,9 @@ import {
 } from "lucide-react";
 import { DashboardSummary } from "@/lib/types/dashboard";
 import { cn } from "@/lib/utils";
+import { useCurrency } from "@/components/crm/CurrencyProvider";
 
-function formatCurrency(value: number): string {
-  if (value >= 1_000_000) return `₹${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `₹${(value / 1_000).toFixed(1)}K`;
-  return `₹${value.toLocaleString("en-IN", { minimumFractionDigits: 0 })}`;
-}
+
 
 interface MetricCardProps {
   label: string;
@@ -64,6 +61,7 @@ interface SummaryCardsProps {
 }
 
 export function SummaryCards({ summary, loading }: SummaryCardsProps) {
+  const { formatCurrency } = useCurrency();
   if (loading || !summary) {
     return (
       // 2 cols on mobile → 3 on sm → 4 on lg → 7 on xl

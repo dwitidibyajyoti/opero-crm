@@ -1,12 +1,12 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Prisma } from '@prisma/client';
+import { CreateClientDto, UpdateClientDto } from './dto/client.dto';
 
 @Injectable()
 export class ClientService {
   constructor(private prisma: PrismaService) {}
 
-  async create(userId: number, data: Prisma.ClientCreateInput) {
+  async create(userId: number, data: CreateClientDto) {
     if (data.email) {
       const emailStr = typeof data.email === 'string' ? data.email.trim() : '';
       if (emailStr) {
@@ -90,7 +90,7 @@ export class ClientService {
     });
   }
 
-  async update(userId: number, id: number, data: Prisma.ClientUpdateInput) {
+  async update(userId: number, id: number, data: UpdateClientDto) {
     await this.findOne(userId, id);
 
     if (data.email) {

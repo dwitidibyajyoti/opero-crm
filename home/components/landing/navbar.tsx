@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 
 const navLinks = [
   { label: "Features", href: "#features" },
-  { label: "Roadmap", href: "#roadmap" },
   { label: "Pricing", href: "#pricing" },
   { label: "Contact", href: "#contact" },
 ];

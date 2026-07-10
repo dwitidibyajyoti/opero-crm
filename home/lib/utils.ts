@@ -42,10 +42,43 @@ export function formatDate(date: Date | string): string {
   });
 }
 
-/** Formats a number as INR currency string. */
-export function formatCurrency(value: number): string {
-  if (value >= 1_000_000) return `₹${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `₹${(value / 1_000).toFixed(1)}K`;
-  return `₹${value.toLocaleString("en-IN")}`;
+// ─────────────────────────────────────────────────────────────────────────────
+// Supported currencies
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const SUPPORTED_CURRENCIES = [
+  { code: "INR", label: "Indian Rupee",        symbol: "₹",  flag: "🇮🇳" },
+  { code: "USD", label: "US Dollar",           symbol: "$",  flag: "🇺🇸" },
+  { code: "EUR", label: "Euro",                symbol: "€",  flag: "🇪🇺" },
+  { code: "GBP", label: "British Pound",       symbol: "£",  flag: "🇬🇧" },
+  { code: "JPY", label: "Japanese Yen",        symbol: "¥",  flag: "🇯🇵" },
+  { code: "CAD", label: "Canadian Dollar",     symbol: "C$", flag: "🇨🇦" },
+  { code: "AUD", label: "Australian Dollar",   symbol: "A$", flag: "🇦🇺" },
+  { code: "CHF", label: "Swiss Franc",         symbol: "Fr", flag: "🇨🇭" },
+  { code: "CNY", label: "Chinese Yuan",        symbol: "¥",  flag: "🇨🇳" },
+  { code: "SGD", label: "Singapore Dollar",    symbol: "S$", flag: "🇸🇬" },
+  { code: "AED", label: "UAE Dirham",          symbol: "د.إ", flag: "🇦🇪" },
+  { code: "SAR", label: "Saudi Riyal",         symbol: "﷼",  flag: "🇸🇦" },
+  { code: "BRL", label: "Brazilian Real",      symbol: "R$", flag: "🇧🇷" },
+  { code: "ZAR", label: "South African Rand",  symbol: "R",  flag: "🇿🇦" },
+  { code: "KRW", label: "South Korean Won",    symbol: "₩",  flag: "🇰🇷" },
+  { code: "MXN", label: "Mexican Peso",        symbol: "$",  flag: "🇲🇽" },
+  { code: "SEK", label: "Swedish Krona",       symbol: "kr", flag: "🇸🇪" },
+  { code: "NZD", label: "New Zealand Dollar",  symbol: "NZ$",flag: "🇳🇿" },
+] as const;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Currency formatting
+// ─────────────────────────────────────────────────────────────────────────────
+
+
+/** Formats a number as a compact currency string using the given ISO 4217 code. */
+export function formatCurrency(value: number, currencyCode: string = "INR"): string {
+  const entry = SUPPORTED_CURRENCIES.find((c) => c.code === currencyCode);
+  const symbol = entry?.symbol ?? currencyCode;
+
+  if (value >= 1_000_000) return `${symbol}${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `${symbol}${(value / 1_000).toFixed(1)}K`;
+  return `${symbol}${value.toLocaleString("en-IN")}`;
 }
 

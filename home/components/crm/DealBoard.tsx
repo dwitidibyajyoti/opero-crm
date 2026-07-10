@@ -120,8 +120,21 @@ export function DealBoard({
   /** Abort controller for the most recent in-flight reorder request */
   const abortControllerRef = useRef<AbortController | null>(null);
 
+  // On mount (fresh navigation), always clear any stale reorder flag and sync.
+  // This covers the case where the user navigates here after restoring a deal
+  // from the archived page — the pending flag may have been left over from a
+  // prior drag session if the component was not fully unmounted.
+  const isMountedRef = useRef(false);
+
   // Sync board when server data arrives (skip if a reorder is in-flight)
   useEffect(() => {
+    if (!isMountedRef.current) {
+      // First render after navigation — always apply, even if a stale flag is set
+      isMountedRef.current = true;
+      reorderPendingRef.current = false;
+      setBoard(initialBoard);
+      return;
+    }
     if (!reorderPendingRef.current) {
       console.log("Syncing board with server data");
       setBoard(initialBoard);
@@ -380,7 +393,7 @@ export function DealBoard({
         next.delete(activeNumericId);
         return next;
       });
-      reorderPendingRef.current = true; // allow next sync
+      reorderPendingRef.current = false; // allow next sync
     }
   }
 
@@ -456,6 +469,9 @@ export function DealBoard({
   }
 
   const handleModalSaveSuccess = () => {
+    // Reset the reorder flag so the board useEffect is NOT suppressed
+    // when router.refresh() delivers fresh server data.
+    reorderPendingRef.current = false;
     setSelectedDeal(null);
     router.refresh();
   };

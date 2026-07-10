@@ -8,18 +8,18 @@ import { Navbar } from "@/components/landing/navbar";
 import { Pricing } from "@/components/landing/pricing";
 import { ProblemSection } from "@/components/landing/problem-section";
 import { ProductPreview } from "@/components/landing/product-preview";
-import { Roadmap } from "@/components/landing/roadmap";
+import { ForceDarkTheme } from "@/components/theme/ForceDarkTheme";
 
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <ForceDarkTheme />
       <Navbar />
       <Hero />
       <ProblemSection />
       <Features />
       <ProductPreview />
       <HowItWorks />
-      <Roadmap />
       <Pricing />
       <FAQ />
       <CTASection />
